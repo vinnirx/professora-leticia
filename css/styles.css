@@ -1438,6 +1438,7 @@ main {
 @media (min-width: 1101px) {
   .hero-acoes {
     left: 7.71%;
+    margin-top: 0.75rem;
   }
 
   body:has(#para-quem) > main {
