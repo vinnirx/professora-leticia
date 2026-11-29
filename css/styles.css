@@ -1451,8 +1451,22 @@ main {
 
   body:has(#para-quem) > main > #atividades > .grade,
   body:has(#para-quem) > main > #atividades > #busca-vazia,
-  body:has(#para-quem) > main > #atividades > .voltar-destaque,
+  body:has(#para-quem) > main > #atividades > .voltar-destaque {
+    width: min(1120px, calc(100% - clamp(1.5rem, 5vw, 3rem)));
+    margin-inline: auto;
+  }
+
   body:has(#para-quem) > main > .base {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  body:has(#para-quem) > main > .base > h2 {
+    margin-left: 7.71%;
+  }
+
+  body:has(#para-quem) > main > .base > .passos {
     width: min(1120px, calc(100% - clamp(1.5rem, 5vw, 3rem)));
     margin-inline: auto;
   }
