@@ -1,6 +1,6 @@
 import { abrirCarrinho, guardarNoCarrinho, pintarCarrinho } from "./carrinho.js?v=2";
 import { mesclarOferta, publicarOfertas } from "./ofertas.js";
-import { escolherNovidades, montarVitrine } from "./vitrine.js?v=2";
+import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=3";
 import { dinheiro, escapar, linhas } from "./texto.js";
 import { enderecoDeMidia, paginaAtividade } from "./rotas.js?v=2";
 
@@ -8,6 +8,11 @@ const grade = document.querySelector("#grade");
 let catalogo = [];
 let areaEscolhida = "";
 let temaEscolhido = "";
+let paginaEscolhida = null;
+let consultaAnterior = null;
+let rolarParaLista = false;
+let gravarHistorico = false;
+let vitrinePronta = false;
 
 export function filtroAtual() {
   return { area: areaEscolhida, tema: temaEscolhido };
@@ -93,6 +98,60 @@ function textoBusca(atividade) {
     .toLowerCase();
 }
 
+
+function paginaDeAtividades() {
+  return document.querySelector("#titulo-atividades")?.textContent.trim() === "Atividades";
+}
+
+function paginaNaUrl() {
+  return new URLSearchParams(location.search).get("pagina") ?? "1";
+}
+
+function escreverPagina(pagina) {
+  if (!paginaDeAtividades() || (!vitrinePronta && !gravarHistorico)) return;
+  const url = new URL(location.href);
+  if (pagina <= 1) url.searchParams.delete("pagina");
+  else url.searchParams.set("pagina", String(pagina));
+  const destino = `${url.pathname}${url.search}${url.hash}`;
+  const atual = `${location.pathname}${location.search}${location.hash}`;
+  if (destino === atual) {
+    gravarHistorico = false;
+    return;
+  }
+  history[gravarHistorico ? "pushState" : "replaceState"]({ pagina }, "", destino);
+  gravarHistorico = false;
+}
+
+function irParaPagina(numero) {
+  paginaEscolhida = numero;
+  gravarHistorico = true;
+  rolarParaLista = true;
+  mostrarCatalogo();
+}
+
+function pintarPaginacao(resultado) {
+  const nav = document.querySelector("#paginacao");
+  if (!nav) return;
+  nav.replaceChildren();
+  const unica = resultado.paginas <= 1;
+  nav.hidden = unica;
+  if (unica) return;
+  const criar = (rotulo, destino, desabilitado, atual = false) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.textContent = rotulo;
+    botao.disabled = desabilitado;
+    if (atual) botao.setAttribute("aria-current", "page");
+    else if (!desabilitado) botao.addEventListener("click", () => irParaPagina(destino));
+    return botao;
+  };
+  nav.append(
+    criar("Anterior", resultado.pagina - 1, resultado.pagina === 1),
+    ...Array.from({ length: resultado.paginas }, (_, indice) => criar(String(indice + 1), indice + 1, false, indice + 1 === resultado.pagina)),
+    criar("Próxima", resultado.pagina + 1, resultado.pagina === resultado.paginas),
+  );
+}
+
 function mostrarSugestoes(visiveis, termo) {
   const lista = document.querySelector("#sugestoes");
   if (!lista) return;
@@ -121,21 +180,55 @@ export function mostrarCatalogo() {
   const termo = campo?.value.trim() || "";
   const normal = termo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const secaoNovidades = document.querySelector("#titulo-atividades")?.textContent.trim() === "Novidades";
-  const encontradas = catalogo.filter((item) => {
-    const cabeBusca = !normal || textoBusca(item).includes(normal);
-    if (normal) return cabeBusca;
-    const cabeArea = !areaEscolhida || item.area === areaEscolhida;
-    const cabeTema = !temaEscolhido || (item.temas || []).includes(temaEscolhido);
-    if (areaEscolhida || temaEscolhido) return cabeArea && cabeTema;
-    if (secaoNovidades) return true;
-    return item.destaque !== false;
-  });
-  const visiveis = secaoNovidades && !normal && !areaEscolhida && !temaEscolhido
-    ? escolherNovidades(encontradas)
-    : encontradas.slice(0, normal || areaEscolhida || temaEscolhido ? undefined : 4);
+  if (secaoNovidades) {
+    const encontradas = catalogo.filter((item) => {
+      const cabeBusca = !normal || textoBusca(item).includes(normal);
+      if (normal) return cabeBusca;
+      const cabeArea = !areaEscolhida || item.area === areaEscolhida;
+      const cabeTema = !temaEscolhido || (item.temas || []).includes(temaEscolhido);
+      if (areaEscolhida || temaEscolhido) return cabeArea && cabeTema;
+      if (secaoNovidades) return true;
+      return item.destaque !== false;
+    });
+    const visiveis = secaoNovidades && !normal && !areaEscolhida && !temaEscolhido
+      ? escolherNovidades(encontradas)
+      : encontradas.slice(0, normal || areaEscolhida || temaEscolhido ? undefined : 4);
+    grade.replaceChildren();
+    visiveis.forEach((atividade) => grade.append(cartao(atividade)));
+    mostrarSugestoes(visiveis, termo);
+    publicarEstado(visiveis, termo, normal);
+    pintarCarrinho();
+    return;
+  }
+
+  const consulta = `${normal}\n${areaEscolhida}\n${temaEscolhido}`;
+  let pedida = paginaEscolhida ?? paginaNaUrl();
+  if (consultaAnterior !== null && consulta !== consultaAnterior) {
+    pedida = 1;
+    paginaEscolhida = 1;
+    if (paginaNaUrl() !== "1") rolarParaLista = true;
+  }
+  consultaAnterior = consulta;
+  const ordenadas = ordenarPorTitulo(filtrarCatalogo(catalogo, {
+    termo,
+    area: areaEscolhida,
+    tema: temaEscolhido,
+  }));
+  const resultado = paginaDoCatalogo(ordenadas, pedida);
+  escreverPagina(resultado.pagina);
   grade.replaceChildren();
-  visiveis.forEach((atividade) => grade.append(cartao(atividade)));
-  mostrarSugestoes(visiveis, termo);
+  resultado.itens.forEach((atividade) => grade.append(cartao(atividade)));
+  mostrarSugestoes(ordenadas, termo);
+  publicarEstado(resultado.itens, termo, normal, !termo && !areaEscolhida && !temaEscolhido);
+  pintarPaginacao(resultado);
+  if (rolarParaLista) {
+    rolarParaLista = false;
+    document.querySelector("#atividades")?.scrollIntoView({ block: "start" });
+  }
+  pintarCarrinho();
+}
+
+function publicarEstado(visiveis, termo, normal, catalogoVazio = false) {
   const vazio = document.querySelector("#busca-vazia");
   const aviso = document.querySelector("#busca-vazia-texto");
   const cartaz = vazio?.querySelector("img");
@@ -145,11 +238,14 @@ export function mostrarCatalogo() {
     vazio.classList.toggle("em-breve", semConteudo);
     cartaz.hidden = !semConteudo;
     aviso.hidden = semConteudo || visiveis.length > 0;
-    if (!visiveis.length && !semConteudo) aviso.textContent = `Nenhuma atividade com “${termo}”.`;
+    if (!visiveis.length && !semConteudo) {
+      aviso.textContent = catalogoVazio
+        ? "Nenhuma atividade disponível."
+        : `Nenhuma atividade com “${termo}”.`;
+    }
   }
   const voltar = document.querySelector("#voltar-destaque");
   if (voltar) voltar.hidden = !vazio?.classList.contains("em-breve") || vazio.hidden;
-  pintarCarrinho();
 }
 
 export function prepararBusca() {
@@ -178,21 +274,40 @@ export async function iniciarCatalogo() {
     mostrarCatalogo();
     document.querySelector("#atividades")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  window.addEventListener("popstate", () => {
+    if (!paginaDeAtividades()) return;
+    paginaEscolhida = null;
+    rolarParaLista = true;
+    mostrarCatalogo();
+  });
   mostrarCatalogo();
-  if (!window.contaPronta) return;
+  const concluirVitrine = () => {
+    vitrinePronta = true;
+    mostrarCatalogo();
+  };
+  if (!window.contaPronta) {
+    concluirVitrine();
+    return;
+  }
   try {
     const conta = await window.contaPronta;
-    if (!conta?.configurada) return;
+    if (!conta?.configurada) {
+      concluirVitrine();
+      return;
+    }
     const remotas = await conta.atividades();
     const autoridade = Boolean(conta.vitrineAutoritativa);
-    if (!remotas.length && !autoridade) return;
+    if (!remotas.length && !autoridade) {
+      concluirVitrine();
+      return;
+    }
     const vindas = remotas.filter((item) => !item.arquivada_em).map(paraCartao);
     const locaisPorId = new Map(locais.map((item) => [item.id, item]));
     catalogo = montarVitrine(locais, vindas, autoridade).map((item) => mesclarOferta(item, locaisPorId.get(item.id)));
     publicarOfertas(catalogo);
-    mostrarCatalogo();
+    concluirVitrine();
   } catch {
     catalogo = locais;
-    mostrarCatalogo();
+    concluirVitrine();
   }
 }

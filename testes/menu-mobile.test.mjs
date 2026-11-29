@@ -9,7 +9,7 @@ const css = ler("../css/styles.css");
 const inicio = ler("../js/inicio.js");
 const pagina = ler("../index.html");
 
-assert.match(inicio, /areas\.js\?v=8/);
+assert.match(inicio, /areas\.js\?v=9/);
 assert.match(pagina, /inicio\.js\?v=25/);
 assert.match(pagina, /styles\.css\?v=125/);
 assert.match(areas, /max-width: 720px/);

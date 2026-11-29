@@ -1662,6 +1662,84 @@ main {
 
 .voltar-destaque[hidden] { display: none; }
 
+.voltar-inicio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 0.85rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.7rem;
+  min-height: 2.75rem;
+  background: white;
+  color: var(--azul-vivo);
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-decoration: none;
+  border: 2px solid #d5e4f2;
+  border-radius: 999px;
+  box-shadow: var(--sombra);
+}
+
+.voltar-inicio::before {
+  content: "←";
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.voltar-inicio:hover {
+  background: #f4f8ff;
+  border-color: var(--azul-vivo);
+}
+
+.voltar-inicio:focus-visible {
+  outline: 3px solid var(--azul-vivo);
+  outline-offset: 2px;
+}
+
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 1.15rem 0 0;
+}
+
+.paginacao[hidden] { display: none; }
+
+.paginacao button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid #d5e4f2;
+  border-radius: 999px;
+  background: white;
+  color: var(--azul-vivo);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.paginacao button[aria-current="page"] {
+  background: var(--azul-vivo);
+  border-color: var(--azul-vivo);
+  color: white;
+}
+
+.paginacao button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.paginacao button:focus-visible {
+  outline: 3px solid var(--azul-vivo);
+  outline-offset: 2px;
+}
+
+
 .categorias ul {
   display: flex;
   flex-wrap: wrap;

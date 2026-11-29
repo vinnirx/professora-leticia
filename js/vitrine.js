@@ -35,3 +35,58 @@ export function escolherNovidades(itens, limite = 4) {
     })
     .slice(0, quantidade);
 }
+
+export function compararTitulo(a, b) {
+  const titulo = String(a?.titulo || "").localeCompare(String(b?.titulo || ""), "pt", { sensitivity: "base" });
+  if (titulo) return titulo;
+  return String(a?.id || "").localeCompare(String(b?.id || ""), "pt", { sensitivity: "base" });
+}
+
+export function ordenarPorTitulo(itens) {
+  return [...(Array.isArray(itens) ? itens : [])].sort(compararTitulo);
+}
+
+export function atividadesDisponiveis(itens) {
+  return (Array.isArray(itens) ? itens : []).filter((item) => item && !item.arquivadaEm && !item.arquivada_em);
+}
+
+export function textoComparavel(valor) {
+  return String(valor || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+export function filtrarCatalogo(itens, { termo = "", area = "", tema = "" } = {}) {
+  const normal = textoComparavel(termo).trim();
+  return atividadesDisponiveis(itens).filter((item) => {
+    const campos = [
+      item.titulo,
+      item.resumo,
+      item.uso,
+      item.area,
+      ...(item.temas || []),
+      ...(item.inclui || []),
+    ].join(" ");
+    const cabeBusca = !normal || textoComparavel(campos).includes(normal);
+    const cabeArea = !area || item.area === area;
+    const cabeTema = !tema || (item.temas || []).includes(tema);
+    return cabeBusca && cabeArea && cabeTema;
+  });
+}
+
+export function paginaDoCatalogo(itens, pagina, tamanho = 4) {
+  const lista = Array.isArray(itens) ? itens : [];
+  const porPagina = Number.isInteger(tamanho) && tamanho > 0 ? tamanho : 4;
+  const paginas = Math.max(1, Math.ceil(lista.length / porPagina));
+  const texto = String(pagina ?? "").trim();
+  const numero = /^[1-9]\d*$/.test(texto) ? Number(texto) : 1;
+  const atual = Math.min(numero, paginas);
+  const inicio = (atual - 1) * porPagina;
+  return {
+    itens: lista.slice(inicio, inicio + porPagina),
+    pagina: atual,
+    paginas,
+    total: lista.length,
+  };
+}
