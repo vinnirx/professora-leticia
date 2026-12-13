@@ -150,7 +150,15 @@ const modelos = [
   { id: "rascunho", arquivada_em: "2026-11-20T12:00:00Z" },
   { id: "quinta", publicadaEm: quinta },
 ];
-assert.deepEqual(escolherNovidades(modelos).map((item) => item.id), ["quinta", "recente", "velha", "antiga-a"]);
+assert.deepEqual(escolherNovidades(modelos, 4).map((item) => item.id), ["quinta", "recente", "velha", "antiga-a"]);
+assert.deepEqual(escolherNovidades(modelos).map((item) => item.id), ["quinta", "recente", "velha", "antiga-a", "antiga-b", "antiga-c", "antiga-d"]);
+const alemDoLimite = [
+  ...modelos,
+  { id: "extra-1" },
+  { id: "extra-2" },
+  { id: "extra-3" },
+];
+assert.deepEqual(escolherNovidades(alemDoLimite).map((item) => item.id), ["quinta", "recente", "velha", "antiga-a", "antiga-b", "antiga-c", "antiga-d", "extra-1", "extra-2"]);
 assert.equal(modelos.some((item) => item.id === "antiga-d"), true);
 
 await db.exec(reversao);

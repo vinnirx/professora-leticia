@@ -26,8 +26,8 @@ export function semVenda(pedidos, atividadeId) {
   return !(pedidos || []).some((pedido) => pedido.atividade_id === atividadeId);
 }
 
-export function escolherNovidades(itens, limite = 4) {
-  const quantidade = Number.isInteger(limite) && limite > 0 ? limite : 4;
+export function escolherNovidades(itens, limite = 9) {
+  const quantidade = Number.isInteger(limite) && limite > 0 ? limite : 9;
   return [...(Array.isArray(itens) ? itens : [])]
     .filter((item) => item && !item.arquivada_em && !item.arquivadaEm)
     .sort((a, b) => {

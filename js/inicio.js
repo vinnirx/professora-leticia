@@ -1,6 +1,6 @@
-import { prepararAreas } from "./areas.js?v=10";
+import { prepararAreas } from "./areas.js?v=11";
 import { prepararCarrinho } from "./carrinho.js?v=2";
-import { iniciarCatalogo, prepararBusca } from "./catalogo.js?v=7";
+import { iniciarCatalogo, prepararBusca } from "./catalogo.js?v=8";
 import { abrirPix, prepararCheckout } from "./checkout.js?v=13";
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -1,6 +1,6 @@
 import { abrirCarrinho, guardarNoCarrinho, pintarCarrinho } from "./carrinho.js?v=2";
 import { mesclarOferta, publicarOfertas } from "./ofertas.js";
-import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=4";
+import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=5";
 import { dinheiro, escapar, linhas } from "./texto.js";
 import { enderecoDeMidia, paginaAtividade } from "./rotas.js?v=2";
 
@@ -192,7 +192,7 @@ export function mostrarCatalogo() {
     });
     const visiveis = secaoNovidades && !normal && !areaEscolhida && !temaEscolhido
       ? escolherNovidades(encontradas)
-      : encontradas.slice(0, normal || areaEscolhida || temaEscolhido ? undefined : 4);
+      : encontradas.slice(0, normal || areaEscolhida || temaEscolhido ? undefined : 9);
     grade.replaceChildren();
     visiveis.forEach((atividade) => grade.append(cartao(atividade)));
     mostrarSugestoes(visiveis, termo);
