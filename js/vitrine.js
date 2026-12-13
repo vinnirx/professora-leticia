@@ -1,12 +1,18 @@
+function estaForaDaLoja(item) {
+  return Boolean(item && (item.arquivada_em || item.arquivadaEm));
+}
+
 export function montarVitrine(locais, remotas, autoridade) {
-  const base = Array.isArray(locais) ? locais : [];
-  const vindas = Array.isArray(remotas) ? remotas : [];
+  const lista = Array.isArray(remotas) ? remotas : [];
+  const publicadas = lista.filter((item) => item && !estaForaDaLoja(item));
+  const publicadasIds = new Set(publicadas.map((item) => item.id));
+  const retiradas = new Set(lista.filter(estaForaDaLoja).map((item) => item.id).filter((id) => !publicadasIds.has(id)));
+  const base = (Array.isArray(locais) ? locais : []).filter((item) => item && !retiradas.has(item.id) && !estaForaDaLoja(item));
   if (!autoridade) {
-    if (!vindas.length) return base;
-    const ids = new Set(vindas.map((item) => item.id));
-    return [...vindas, ...base.filter((item) => item && !ids.has(item.id))];
+    if (!publicadas.length && retiradas.size === 0) return base;
+    return [...publicadas, ...base.filter((item) => !publicadasIds.has(item.id))];
   }
-  return vindas.filter((item) => item && !item.arquivada_em);
+  return publicadas;
 }
 
 export function podeVoltarALoja(atividade) {

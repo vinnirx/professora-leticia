@@ -1,6 +1,6 @@
 import { abrirCarrinho, guardarNoCarrinho, pintarCarrinho } from "./carrinho.js?v=2";
 import { mesclarOferta, publicarOfertas } from "./ofertas.js";
-import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=3";
+import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=4";
 import { dinheiro, escapar, linhas } from "./texto.js";
 import { enderecoDeMidia, paginaAtividade } from "./rotas.js?v=2";
 
@@ -262,8 +262,11 @@ export function prepararBusca() {
 export async function iniciarCatalogo() {
   if (!grade) return;
   const locais = window.loja.atividades.map(paraCartao);
-  catalogo = locais;
-  publicarOfertas(catalogo);
+  const soPublicadas = paginaDeAtividades();
+  if (!soPublicadas) {
+    catalogo = locais;
+    publicarOfertas(catalogo);
+  }
   document.querySelector("#busca-atividade")?.addEventListener("input", mostrarCatalogo);
   document.querySelector("#voltar-destaque")?.addEventListener("click", () => {
     limparFiltro();
@@ -280,7 +283,7 @@ export async function iniciarCatalogo() {
     rolarParaLista = true;
     mostrarCatalogo();
   });
-  mostrarCatalogo();
+  if (!soPublicadas) mostrarCatalogo();
   const concluirVitrine = () => {
     vitrinePronta = true;
     mostrarCatalogo();
@@ -301,13 +304,13 @@ export async function iniciarCatalogo() {
       concluirVitrine();
       return;
     }
-    const vindas = remotas.filter((item) => !item.arquivada_em).map(paraCartao);
+    const vindas = remotas.map(paraCartao);
     const locaisPorId = new Map(locais.map((item) => [item.id, item]));
-    catalogo = montarVitrine(locais, vindas, autoridade).map((item) => mesclarOferta(item, locaisPorId.get(item.id)));
+    catalogo = montarVitrine(soPublicadas ? [] : locais, vindas, autoridade).map((item) => mesclarOferta(item, locaisPorId.get(item.id)));
     publicarOfertas(catalogo);
     concluirVitrine();
   } catch {
-    catalogo = locais;
+    if (!soPublicadas) catalogo = locais;
     concluirVitrine();
   }
 }

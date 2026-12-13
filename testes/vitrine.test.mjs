@@ -10,6 +10,9 @@ assert.deepEqual(montarVitrine(local, [], false).map((item) => item.id), ["adica
 assert.deepEqual(montarVitrine(local, [remota, nova], false).map((item) => item.id), ["adicao", "nova"]);
 assert.deepEqual(montarVitrine(local, [arquivada], true).map((item) => item.id), []);
 assert.deepEqual(montarVitrine(local, [remota, arquivada], true).map((item) => item.id), ["adicao"]);
+assert.deepEqual(montarVitrine(local, [arquivada], false).map((item) => item.id), []);
+assert.deepEqual(montarVitrine([{ id: "antiga", titulo: "Cópia local" }, local[0]], [arquivada], false).map((item) => item.id), ["antiga"]);
+assert.deepEqual(montarVitrine([{ id: "antiga", titulo: "Cópia local" }, local[0]], [arquivada], true).map((item) => item.id), []);
 assert.equal(podeVoltarALoja({ arquivo: "a.pdf", preco: 4.9 }), "");
 assert.match(podeVoltarALoja({ arquivo: "", preco: 4.9 }), /PDF/);
 assert.match(podeVoltarALoja({ arquivo: "a.pdf", preco: 0 }), /preço/);
