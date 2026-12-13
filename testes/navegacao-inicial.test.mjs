@@ -38,8 +38,8 @@ const nomes = faixa
   .replace(/<[^>]+>/g, "\n")
   .split("\n")
   .map((item) => item.trim())
-  .filter((item) => ["Materiais", "Jogos", "Dicas", "Gratuitos", "Atividades", "Sobre mim"].includes(item));
-assert.deepEqual(nomes, ["Materiais", "Jogos", "Dicas", "Gratuitos", "Atividades", "Sobre mim"]);
+  .filter((item) => ["Materiais", "Atividades", "Jogos", "Dicas", "Gratuitos", "Sobre mim"].includes(item));
+assert.deepEqual(nomes, ["Materiais", "Atividades", "Jogos", "Dicas", "Gratuitos", "Sobre mim"]);
 assert.match(faixa, /abre-historia/);
 assert.match(faixa, /data-area="Matemática"/);
 assert.match(inicio, /class="hero-banner"/);
