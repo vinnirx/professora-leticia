@@ -262,11 +262,6 @@ export function prepararBusca() {
 export async function iniciarCatalogo() {
   if (!grade) return;
   const locais = window.loja.atividades.map(paraCartao);
-  const soPublicadas = paginaDeAtividades();
-  if (!soPublicadas) {
-    catalogo = locais;
-    publicarOfertas(catalogo);
-  }
   document.querySelector("#busca-atividade")?.addEventListener("input", mostrarCatalogo);
   document.querySelector("#voltar-destaque")?.addEventListener("click", () => {
     limparFiltro();
@@ -283,34 +278,23 @@ export async function iniciarCatalogo() {
     rolarParaLista = true;
     mostrarCatalogo();
   });
-  if (!soPublicadas) mostrarCatalogo();
   const concluirVitrine = () => {
     vitrinePronta = true;
     mostrarCatalogo();
   };
-  if (!window.contaPronta) {
-    concluirVitrine();
-    return;
-  }
+  if (!window.contaPronta) return;
   try {
     const conta = await window.contaPronta;
-    if (!conta?.configurada) {
-      concluirVitrine();
-      return;
-    }
+    if (!conta?.configurada) return;
     const remotas = await conta.atividades();
     const autoridade = Boolean(conta.vitrineAutoritativa);
-    if (!remotas.length && !autoridade) {
-      concluirVitrine();
-      return;
-    }
+    if (!remotas.length && !autoridade) return;
     const vindas = remotas.map(paraCartao);
     const locaisPorId = new Map(locais.map((item) => [item.id, item]));
-    catalogo = montarVitrine(soPublicadas ? [] : locais, vindas, autoridade).map((item) => mesclarOferta(item, locaisPorId.get(item.id)));
+    catalogo = montarVitrine([], vindas, autoridade).map((item) => mesclarOferta(item, locaisPorId.get(item.id)));
     publicarOfertas(catalogo);
     concluirVitrine();
   } catch {
-    if (!soPublicadas) catalogo = locais;
-    concluirVitrine();
+    catalogo = [];
   }
 }
