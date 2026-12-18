@@ -2030,6 +2030,24 @@ main {
   border-color: var(--azul-vivo);
 }
 
+.ficha-estado {
+  margin: 0.2rem 0 1.35rem;
+  color: var(--azul-vivo);
+  font-weight: 800;
+}
+
+.ficha-estado button {
+  margin-left: 0.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .ficha h1 {
   max-width: none;
   margin: 0;
@@ -2039,6 +2057,8 @@ main {
 }
 
 .ficha .preco { margin: 0; }
+
+.ficha-corpo[hidden] { display: none; }
 
 .ficha-corpo {
   display: grid;

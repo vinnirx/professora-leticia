@@ -1,6 +1,7 @@
 import { abrirCarrinho, guardarNoCarrinho, prepararCarrinho, rotuloAdicionar } from "./carrinho.js?v=2";
 import { abrirPix, prepararCheckout } from "./checkout.js?v=13";
-import { mesclarOferta, publicarOferta } from "./ofertas.js";
+import { decidirFicha, idPedido, respostaAindaVale } from "./ficha-atividade.js?v=1";
+import { publicarOferta } from "./ofertas.js";
 import { enderecoDeMidia } from "./rotas.js?v=2";
 import { dinheiro, linhas } from "./texto.js";
 
@@ -66,6 +67,7 @@ function preencherFicha(atividade) {
   comprar.dataset.id = atividade.id;
   comprar.textContent = rotuloAdicionar(atividade.id);
   comprar.onclick = () => {
+    if (atividade.id !== idPedido(new URLSearchParams(location.search).get("id"))) return;
     guardarNoCarrinho({
       id: atividade.id,
       titulo: atividade.titulo,
@@ -77,58 +79,77 @@ function preencherFicha(atividade) {
   };
 }
 
-function fichaLocal() {
-  const id = new URLSearchParams(location.search).get("id") || "adicao";
-  const item = window.loja.atividades.find((atividade) => atividade.id === id);
-  if (!item) return null;
-  if (item.explicacao) {
-    return {
-      ...item,
-      inclui: Array.isArray(item.inclui) ? item.inclui.join("\n") : item.inclui,
-      arquivo: item.download,
-    };
+let pedidoAtual = 0;
+
+function mostrarEstado(estado) {
+  const espera = document.querySelector("#ficha-espera");
+  const erro = document.querySelector("#ficha-erro");
+  const fora = document.querySelector("#ficha-fora");
+  const corpo = document.querySelector("#ficha-corpo");
+  const comprar = document.querySelector("#comprar");
+  if (espera) espera.hidden = estado !== "espera";
+  if (erro) erro.hidden = estado !== "erro";
+  if (fora) fora.hidden = estado !== "indisponivel";
+  if (corpo) corpo.hidden = estado !== "pronto";
+  if (comprar) comprar.hidden = estado !== "pronto";
+  if (estado !== "pronto" && comprar) {
+    comprar.dataset.id = "";
+    comprar.onclick = null;
   }
-  if (id !== "adicao") return null;
-  return {
-    ...item,
-    explicacao: [...document.querySelectorAll("#ficha-texto p")].map((p) => p.textContent).join("\n"),
-    habilidades: [...document.querySelectorAll("#ficha-habilidades li")].map((li) => li.textContent).join("\n"),
-    inclui: item.inclui.join("\n"),
-    arquivo: item.download,
-  };
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
-  prepararCarrinho(abrirPix);
-  prepararCheckout();
-  const bruto = new URLSearchParams(location.search).get("id") || "adicao";
-  const id = /^[a-z0-9-]{1,48}$/.test(bruto) ? bruto : "";
-  const local = fichaLocal();
-  if (local) preencherFicha(local);
-  if (!id) return;
-  if (!window.contaPronta) return;
-  const conta = await window.contaPronta;
-  if (!conta?.configurada) return;
+function idAtual() {
+  return idPedido(new URLSearchParams(location.search).get("id"));
+}
+
+async function abrirAtividade() {
+  const pedido = ++pedidoAtual;
+  const id = idAtual();
+  mostrarEstado("espera");
+  document.title = "Atividade — Inclusão no Cotidiano";
+  if (!id || !window.contaPronta) {
+    mostrarEstado(id ? "erro" : "indisponivel");
+    return;
+  }
   try {
-    const remota = await conta.atividade(id);
-    if (conta.vitrineAutoritativa && (!remota || remota.arquivada_em)) {
-      const comprar = document.querySelector("#comprar");
-      if (comprar) comprar.hidden = true;
-      const aviso = document.querySelector("#ficha-extra");
-      if (aviso) aviso.textContent = "Esta atividade não está à venda.";
+    const conta = await window.contaPronta;
+    if (!respostaAindaVale(pedido, pedidoAtual, id, idAtual())) return;
+    if (!conta?.configurada || !conta.atividade) {
+      mostrarEstado("erro");
       return;
     }
-    if (remota) {
-      const atual = mesclarOferta({
-        ...local,
-        ...remota,
-        inclui: remota.inclui || local?.inclui,
-        informacoes: (Array.isArray(remota.informacoes) && remota.informacoes.length) ? remota.informacoes : local?.informacoes,
-      }, local);
-      publicarOferta(atual);
-      preencherFicha(atual);
+    const remota = await conta.atividade(id);
+    if (!respostaAindaVale(pedido, pedidoAtual, id, idAtual())) return;
+    const decisao = decidirFicha({
+      id,
+      remota,
+      autoridade: Boolean(conta.vitrineAutoritativa),
+      falhou: false,
+    });
+    if (decisao.estado !== "pronto") {
+      mostrarEstado(decisao.estado);
+      return;
     }
+    publicarOferta(decisao.atividade);
+    preencherFicha(decisao.atividade);
+    mostrarEstado("pronto");
   } catch {
-    if (!local) document.querySelector("#ficha-titulo").textContent = "Esta atividade não está disponível.";
+    if (!respostaAindaVale(pedido, pedidoAtual, id, idAtual())) return;
+    mostrarEstado("erro");
   }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  prepararCarrinho(abrirPix);
+  prepararCheckout();
+  document.querySelector("#ficha-tentar")?.addEventListener("click", abrirAtividade);
+  abrirAtividade();
+});
+
+window.addEventListener("pageshow", (evento) => {
+  if (!evento.persisted) return;
+  const corpo = document.querySelector("#ficha-corpo");
+  const mostrado = document.querySelector("#comprar")?.dataset.id || "";
+  if (corpo && !corpo.hidden && mostrado && mostrado === idAtual()) return;
+  abrirAtividade();
 });
