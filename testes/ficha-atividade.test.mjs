@@ -62,7 +62,7 @@ assert.match(html, /Voltar às atividades/);
 assert.match(html, /<h2 class="ficha-descricao" id="ficha-descricao-titulo">Descrição<\/h2>/);
 assert.match(html, /id="comprar"[^>]*hidden/);
 assert.match(html, /atividade\.js\?v=24/);
-assert.match(html, /styles\.css\?v=128/);
+assert.match(html, /styles\.css\?v=129/);
 assert.doesNotMatch(script, /fichaLocal/);
 assert.doesNotMatch(script, /\|\| "adicao"/);
 assert.match(script, /decidirFicha/);

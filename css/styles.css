@@ -2339,3 +2339,124 @@ main {
 
   .logo img { max-height: 2.6rem; }
 }
+
+
+/* Reflexo no cursor: a luz percorre o botão uma vez, sem mudar tamanho ou lugar. */
+@keyframes reflexo-botao {
+  from { transform: translateX(-130%); }
+  to { transform: translateX(280%); }
+}
+
+.botao:not(.botao-secundario),
+a[data-conta] {
+  position: relative;
+  overflow: hidden;
+}
+
+.botao:not(.botao-secundario)::before,
+a[data-conta]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.48), transparent);
+  transform: translateX(-160%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .botao:not(.botao-secundario):not(:disabled):hover::before,
+  a[data-conta]:hover::before {
+    animation: reflexo-botao 640ms ease;
+  }
+
+  .botao-secundario:not(:disabled) {
+    transition: border-color 200ms ease, background-color 200ms ease;
+  }
+
+  .botao-secundario:not(:disabled):hover {
+    border-color: var(--coral);
+    background-color: #fff;
+  }
+
+  .hero-acoes .botao-secundario:hover {
+    border-color: #ef4454;
+    background-color: #fff1f2;
+    color: #ef4454;
+  }
+
+  .categorias > ul > li > a,
+  .categorias > ul > li > .abre-areas,
+  #jogos,
+  #dicas,
+  #gratuitos {
+    transition: color 180ms ease, filter 180ms ease;
+  }
+
+  .categorias > ul > li > a:hover,
+  .categorias > ul > li > .abre-areas:hover,
+  #jogos:hover,
+  #dicas:hover,
+  #gratuitos:hover {
+    color: var(--azul-vivo);
+    filter: brightness(1.06);
+  }
+
+  .grade > .card:hover {
+    transition: box-shadow 200ms ease;
+    box-shadow:
+      0 12px 28px rgb(111 148 174 / 22%),
+      0 0 0 2px rgb(239 139 120 / 30%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao:not(.botao-secundario):not(:disabled)::before,
+  .botao:not(.botao-secundario):not(:disabled):hover::before,
+  a[data-conta]::before,
+  a[data-conta]:hover::before {
+    animation: none;
+    opacity: 0;
+  }
+
+  .botao-secundario,
+  .categorias > ul > li > a,
+  .categorias > ul > li > .abre-areas,
+  #jogos,
+  #dicas,
+  #gratuitos,
+  .grade > .card:hover {
+    transition: none;
+  }
+}
+
+
+/* Toque no celular: só muda a tonalidade, sem crescer nem sair do lugar. */
+@media (hover: none) and (pointer: coarse) {
+  .botao:not(.botao-secundario):not(:disabled):active,
+  a[data-conta]:active {
+    background-color: var(--coral-escuro);
+  }
+
+  .hero-acoes .botao:not(:disabled):active,
+  .hero-acoes .botao-hero:active {
+    background-color: #e43747;
+  }
+
+  .botao-secundario:not(:disabled):active {
+    background-color: #fff;
+    border-color: var(--coral);
+  }
+
+  .abre-areas:active,
+  .categorias > ul > li > a:active,
+  .areas button:active {
+    color: var(--azul-vivo);
+  }
+
+  .areas button:not(:disabled):active {
+    background-color: #eef6fb;
+  }
+}
