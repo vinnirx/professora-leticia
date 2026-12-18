@@ -48,4 +48,12 @@ assert.doesNotMatch(css, /\.hero-banner \{[^}]*width:\s*178%/s);
 assert.match(inicio, /Explorar Materiais/);
 assert.match(css, /\.categorias ul \{[^}]*justify-content:\s*center/s);
 
+
+const historia = inicio.slice(inicio.indexOf('id="historia"'), inicio.indexOf('id="carrinho"'));
+assert.match(historia, /class="historia-voltar"/);
+assert.match(historia, />Voltar</);
+assert.doesNotMatch(historia, /class="fechar"/);
+assert.match(inicio, /historia\.css\?v=4/);
+assert.match(inicio, /historia\.js\?v=3/);
+
 console.log("ok navegação inicial");

@@ -8,19 +8,59 @@
   border-radius: 0;
   padding: 0;
   overflow: auto;
-  background: #fffaf7;
+  background-color: #d4f2fb;
+  background-image: linear-gradient(180deg, #b7e4f6 0, #c5eaf6 16%, #ffe4dc 48%, #eef6d4 100%);
   color: var(--tinta);
 }
 
-.historia::backdrop { background: #fffaf7; }
+.historia::backdrop {
+  background-color: #d4f2fb;
+  background-image: none;
+}
 
-.historia .fechar {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
+.historia-topo {
+  position: sticky;
+  top: 0;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  background: linear-gradient(90deg, #9fd8ee, #ffc9be 62%, #d7eea4);
+}
+
+.historia-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.4rem 0.95rem 0.4rem 0.75rem;
+  border: 2px solid #d5e4f2;
+  border-radius: 999px;
   background: white;
+  color: var(--azul-vivo);
   box-shadow: var(--sombra);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.historia-voltar::before {
+  content: "←";
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.historia-voltar:hover {
+  background: #f4f8ff;
+  border-color: var(--azul-vivo);
+}
+
+.historia-voltar:focus-visible {
+  outline: 3px solid var(--azul-vivo);
+  outline-offset: 2px;
 }
 
 .historia-painel {
@@ -31,7 +71,7 @@
   gap: clamp(1.2rem, 3vw, 2.4rem);
   width: min(72rem, calc(100% - clamp(1.5rem, 5vw, 4rem)));
   margin: 0 auto;
-  padding: 2.4rem 0 3.5rem;
+  padding: 1.15rem 0 3.5rem;
 }
 
 .historia-painel > * { min-width: 0; }
@@ -43,7 +83,7 @@
   object-position: center 16%;
   border-radius: 1.4rem;
   position: sticky;
-  top: 2rem;
+  top: 4.75rem;
 }
 
 .historia h2 {
@@ -66,7 +106,6 @@
   .historia-painel {
     grid-template-columns: 1fr;
     width: min(40rem, calc(100% - 1.5rem));
-    padding-top: 3.4rem;
   }
 
   .historia-foto {
@@ -74,8 +113,6 @@
     max-height: min(22rem, 70dvh);
     aspect-ratio: 4 / 5;
   }
-
-  .historia-texto { padding-right: 2.6rem; }
 }
 
 @media (max-height: 520px) {
@@ -83,6 +120,4 @@
     position: static;
     max-height: min(16rem, 55dvh);
   }
-
-  .historia .fechar { top: 0.45rem; right: 0.45rem; }
 }

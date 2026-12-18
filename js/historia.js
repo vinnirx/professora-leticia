@@ -14,7 +14,7 @@ if (historia) {
     origem.addEventListener("click", abrirHistoria);
   });
 
-  historia.querySelector(".fechar").addEventListener("click", fecharHistoria);
+  historia.querySelector(".historia-voltar")?.addEventListener("click", fecharHistoria);
 
   historia.addEventListener("close", () => {
     historia.scrollTop = 0;

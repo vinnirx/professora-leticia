@@ -17,6 +17,7 @@ const PERMITIDO = [
   ".paginacao button",
   ".sugestoes a",
   "#carrinho-continuar",
+  "button.historia-voltar",
 ].join(", ");
 
 export function decidirToque(info, agora = 0, ultimo = 0) {

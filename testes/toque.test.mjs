@@ -37,5 +37,5 @@ assert.doesNotMatch(toque, /scale\(|translateY\(|width:|height:/);
 
 for (const pagina of ["../index.html", "../atividade.html", "../atividades/index.html"]) {
   const html = readFileSync(new URL(pagina, import.meta.url), "utf8");
-  assert.match(html, /toque\.js\?v=1/);
+  assert.match(html, /toque\.js\?v=2/);
 }
