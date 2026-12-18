@@ -2084,6 +2084,10 @@ main {
   font-size: 1.45rem;
 }
 
+.ficha h2.ficha-descricao {
+  margin: 0 0 0.9rem;
+}
+
 .ficha-habilidades {
   display: grid;
   gap: 0.45rem;
