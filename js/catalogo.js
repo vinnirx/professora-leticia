@@ -1,6 +1,6 @@
 import { abrirCarrinho, guardarNoCarrinho, pintarCarrinho } from "./carrinho.js?v=2";
 import { mesclarOferta, publicarOfertas } from "./ofertas.js";
-import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=5";
+import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=6";
 import { dinheiro, escapar, linhas } from "./texto.js";
 import { enderecoDeMidia, paginaAtividade } from "./rotas.js?v=2";
 

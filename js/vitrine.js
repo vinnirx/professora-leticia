@@ -81,9 +81,9 @@ export function filtrarCatalogo(itens, { termo = "", area = "", tema = "" } = {}
   });
 }
 
-export function paginaDoCatalogo(itens, pagina, tamanho = 4) {
+export function paginaDoCatalogo(itens, pagina, tamanho = 9) {
   const lista = Array.isArray(itens) ? itens : [];
-  const porPagina = Number.isInteger(tamanho) && tamanho > 0 ? tamanho : 4;
+  const porPagina = Number.isInteger(tamanho) && tamanho > 0 ? tamanho : 9;
   const paginas = Math.max(1, Math.ceil(lista.length / porPagina));
   const texto = String(pagina ?? "").trim();
   const numero = /^[1-9]\d*$/.test(texto) ? Number(texto) : 1;

@@ -27,16 +27,16 @@ function paginasDe(lista) {
   return { ordenada, primeira, juntas };
 }
 
-for (const quantidade of [0, 1, 4, 5, 8, 9]) {
+for (const quantidade of [0, 1, 4, 5, 8, 9, 10, 18]) {
   const { ordenada, primeira, juntas } = paginasDe(catalogoDe(quantidade));
-  const esperadas = quantidade === 0 ? 1 : Math.ceil(quantidade / 4);
+  const esperadas = quantidade === 0 ? 1 : Math.ceil(quantidade / 9);
   assert.equal(primeira.paginas, esperadas);
-  assert.equal(primeira.itens.length, Math.min(4, quantidade));
+  assert.equal(primeira.itens.length, Math.min(9, quantidade));
   assert.equal(primeira.pagina, 1);
   assert.deepEqual(juntas, ordenada.map((entrada) => entrada.id));
   assert.equal(new Set(juntas).size, quantidade);
-  if (quantidade <= 4) assert.equal(paginaDoCatalogo(ordenada, 2).pagina, 1);
-  else assert.equal(paginaDoCatalogo(ordenada, 2).itens.length, Math.min(4, quantidade - 4));
+  if (quantidade <= 9) assert.equal(paginaDoCatalogo(ordenada, 2).pagina, 1);
+  else assert.equal(paginaDoCatalogo(ordenada, 2).itens.length, Math.min(9, quantidade - 9));
 }
 
 const acentos = [
@@ -75,7 +75,7 @@ assert.equal(paginaDoCatalogo(ordenarPorTitulo(filtrarCatalogo(combinados)), "99
 assert.match(html, /<a class="voltar-inicio" href="https:\/\/inclusaonocotidiano\.com\.br\/">Voltar à página inicial<\/a>/);
 assert.match(html, /id="paginacao"/);
 assert.match(html, /styles\.css\?v=126/);
-assert.match(html, /inicio\.js\?v=28/);
+assert.match(html, /inicio\.js\?v=29/);
 assert.doesNotMatch(html, /history\.back/);
 assert.match(catalogo, /escolherNovidades\(encontradas\)/);
 assert.match(catalogo, /destaque !== false/);
@@ -90,4 +90,9 @@ assert.match(css, /\.voltar-inicio::before \{\s*content:\s*"←"/);
 assert.match(css, /\.paginacao button\[aria-current="page"\]/);
 assert.match(css, /repeat\(auto-fill, minmax\(min\(100%, 15\.5rem\), 1fr\)\)/);
 
+
+const vitrine = ler("../js/vitrine.js");
+assert.match(vitrine, /paginaDoCatalogo\(itens, pagina, tamanho = 9\)/);
+assert.match(vitrine, /tamanho > 0 \? tamanho : 9/);
+assert.match(catalogo, /vitrine\.js\?v=6/);
 console.log("ok paginação do catálogo");
