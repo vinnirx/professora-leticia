@@ -43,11 +43,14 @@ paginas.forEach(([pagina, prefixo]) => {
   links.forEach(([destino, rotulo]) => {
     assert.match(html, new RegExp(`href="${prefixo}${destino}">${rotulo}</a>`));
   });
-  const rodapeHtml = html.slice(html.indexOf('<footer class="rodape">'));
+  const inicio = html.indexOf('<footer class="rodape">');
+  const rodapeHtml = html.slice(inicio, html.indexOf("</footer>", inicio) + "</footer>".length);
   if (pagina === "ajuda/index.html") {
     assert.match(rodapeHtml, /mailto:leticiapimenteldemacedo@gmail\.com/);
     assert.doesNotMatch(rodapeHtml, /CPF ou CNPJ|endereço comercial/);
     return;
   }
-  assert.match(rodapeHtml, /Responsável: Professora Letícia Pimentel de Macedo/);
+  assert.match(rodapeHtml, /Copyright © 2027 Inclusão no Cotidiano\./);
+  assert.match(rodapeHtml, /Todos os direitos reservados\./);
+  assert.doesNotMatch(rodapeHtml, /CPF ou CNPJ|endereço comercial/);
 });
