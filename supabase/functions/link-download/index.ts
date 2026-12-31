@@ -47,5 +47,19 @@ Deno.serve(async (req) => {
     .from("atividades")
     .createSignedUrl(`${atividade}/${nome}`, 120);
   if (erroLink || !link?.signedUrl) return responder(origem, 404, { ok: false, mensagem: "Arquivo não encontrado." });
-  return responder(origem, 200, { ok: true, url: link.signedUrl, expiraEm: 120 });
+  return responder(origem, 200, { ok: true, url: urlAcessivel(link.signedUrl), expiraEm: 120 });
 });
+
+function urlAcessivel(assinada: string) {
+  try {
+    const destino = new URL(assinada);
+    if (destino.hostname === "kong") {
+      destino.protocol = "http:";
+      destino.hostname = "127.0.0.1";
+      destino.port = "54321";
+    }
+    return destino.toString();
+  } catch {
+    return assinada;
+  }
+}

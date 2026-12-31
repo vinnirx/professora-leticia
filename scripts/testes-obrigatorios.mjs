@@ -7,6 +7,7 @@ const pasta = join(raiz, "testes");
 const ignorar = new Set([
   "homologacao-http.mjs",
   "homologacao-sandbox.mjs",
+  "homologacao-acervo-320.mjs",
   "asaas-local.mjs",
   "extrair-chaves.mjs",
   "proxy-funcoes.mjs",
