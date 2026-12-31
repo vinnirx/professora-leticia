@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prévia 3.1.0 da conta — Inclusão no Cotidiano</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css?v=129&b=3.1.0" />
+    <link rel="stylesheet" href="css/conta.css?v=21&b=3.1.0" />
+  </head>
+  <body data-pagina="minhas">
+    <p class="aviso-previa" role="status" style="margin:0;padding:.7rem 1rem;background:#fff1ec;font-weight:800">Prévia 3.1.0 local. Nomes, e-mails, pedidos e capas desta página são fictícios ou capas já públicas da loja. Não há sessão real nem cobrança.</p>
+    <header class="cabecalho">
+      <a class="logo" href="index.html"><img src="img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" /></a>
+    </header>
+    <main class="conta conta-hub">
+      <p id="previa-perfil" class="conta-cargo"></p>
+      <section class="conta-cabeca">
+        <div class="conta-identidade">
+          <span class="conta-avatar" id="avatar">C</span>
+          <div>
+            <p class="conta-cargo" id="cargo">Cliente</p>
+            <h1 id="saudacao">Olá</h1>
+            <p id="email"></p>
+          </div>
+        </div>
+        <div class="conta-acoes-previa">
+          <a class="botao conta-destaque" id="abrir-painel" href="previa-painel-30-rc2.html">Abrir painel administrativo</a>
+          <button class="botao botao-secundario" id="sair-previa" type="button">Sair</button>
+        </div>
+      </section>
+      <div class="indicadores" id="indicadores">
+        <article class="indicador"><span>Materiais</span><strong id="ind-materiais">0</strong><small>Disponíveis para download</small></article>
+        <article class="indicador"><span>Pedidos</span><strong id="ind-pedidos">0</strong><small>Cada código conta uma vez</small></article>
+        <article class="indicador"><span>Compras confirmadas</span><strong id="ind-total">R$ 0,00</strong><small>Soma dos pagamentos confirmados</small></article>
+      </div>
+      <nav class="conta-nav" aria-label="Áreas da conta">
+        <button type="button" data-secao="biblioteca" aria-current="page">Biblioteca</button>
+        <button type="button" data-secao="pedidos">Pedidos</button>
+        <button type="button" data-secao="perfil">Meu perfil</button>
+        <button type="button" data-secao="ajuda">Central de ajuda</button>
+      </nav>
+      <section class="conta-secao" data-painel-conta="biblioteca">
+        <h2>Minha biblioteca</h2>
+        <form class="filtros-linha" id="filtros-biblioteca">
+          <label>Buscar <input id="busca-biblioteca" type="search" maxlength="80" placeholder="Nome do material" /></label>
+          <label>Categoria
+            <select id="filtro-categoria">
+              <option value="">Todas</option>
+              <option>Alfabetização</option>
+              <option>Ciências</option>
+              <option>Matemática</option>
+            </select>
+          </label>
+          <label>Ordenar
+            <select id="ordem-biblioteca">
+              <option value="nome">Nome</option>
+              <option value="data">Data de aquisição</option>
+            </select>
+          </label>
+        </form>
+        <p id="biblioteca-vazia" hidden>Você ainda não tem materiais nesta conta. <a href="atividades/">Explorar materiais</a></p>
+        <div class="grade-biblioteca" id="lista-biblioteca"></div>
+      </section>
+      <section class="conta-secao" data-painel-conta="pedidos" hidden>
+        <h2>Meus pedidos</h2>
+        <p id="pedidos-vazios" hidden>Nenhum pedido nesta conta.</p>
+        <div class="lista-conta" id="lista-pedidos"></div>
+      </section>
+      <section class="conta-secao" data-painel-conta="perfil" hidden>
+        <h2>Meu perfil</h2>
+        <dl class="conta-dados">
+          <div><dt>Nome cadastrado</dt><dd id="perfil-nome-previa">—</dd></div>
+          <div><dt>E-mail</dt><dd id="perfil-email-previa">—</dd></div>
+          <div><dt>Função</dt><dd id="perfil-papel-previa">—</dd></div>
+        </dl>
+        <p class="miudo">O nome e o e-mail desta conta aparecem só para você. A alteração desses dados pede confirmação e ainda não está disponível nesta candidata.</p>
+        <div class="conta-senha">
+          <h3>Alterar senha</h3>
+          <form class="conta-form">
+            <label>Senha atual
+              <input type="password" autocomplete="off" disabled />
+            </label>
+            <label>Nova senha
+              <input type="password" autocomplete="off" disabled />
+            </label>
+            <label>Repetir a nova senha
+              <input type="password" autocomplete="off" disabled />
+            </label>
+            <button class="botao" type="button" disabled>Alterar senha</button>
+          </form>
+          <p class="miudo">A prévia mostra o formulário. A alteração real continua pedindo a senha atual.</p>
+          <p><a href="recuperar-senha/">Esqueci a senha</a></p>
+          <button class="botao botao-secundario" type="button" disabled>Encerrar sessão</button>
+        </div>
+      </section>
+      <section class="conta-secao ajuda-conta" data-painel-conta="ajuda" hidden>
+        <h2>Central de ajuda</h2>
+        <div class="ajuda-grade">
+          <article><h3>Downloads</h3><p>Link temporário depois do pagamento confirmado.</p></article>
+          <article><h3>Pagamentos</h3><p>Não gerar cobrança duplicada.</p></article>
+          <article><h3>Acesso à conta</h3><p>Sessão expirada pede novo login.</p></article>
+          <article><h3>Cancelamento e reembolso</h3><p><a href="reembolso/">Política</a></p></article>
+          <article><h3>Falar com a Letícia</h3><p>Canal já existente da loja.</p></article>
+          <article><h3>Termos e privacidade</h3><p><a href="termos/">Termos</a> · <a href="privacidade/">Privacidade</a></p></article>
+        </div>
+      </section>
+      <p class="versao-sistema" data-versao>Versão 3.1.0</p>
+    </main>
+    <script src="js/previa-conta-31.js?v=5"></script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
-import { ofertaDe } from "./ofertas.js?b=3.0.0";
-import { dinheiro, linhas } from "./texto.js?b=3.0.0";
-import { rota } from "./rotas.js?b=3.0.0";
+import { ofertaDe } from "./ofertas.js?b=3.1.0";
+import { dinheiro, linhas } from "./texto.js?b=3.1.0";
+import { rota } from "./rotas.js?b=3.1.0";
 
 function fonteDaAtividade(id) {
   return ofertaDe(id) || window.loja?.atividades?.find((atividade) => atividade.id === id) || null;

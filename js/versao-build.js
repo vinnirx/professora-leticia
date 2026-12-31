@@ -1,6 +1,6 @@
 window.INCLUSAO_BUILD = {
-  "versao": "3.0.0",
-  "buildId": "3.0.0",
-  "commit": "998eb16229d34475ac58299662130c90c8a7f9d4",
+  "versao": "3.1.0",
+  "buildId": "3.1.0",
+  "commit": "85ddb1b8d3cad753771e4a10fcf97b21dddf604d",
   "ambiente": "preview"
 };

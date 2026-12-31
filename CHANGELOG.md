@@ -3,9 +3,71 @@
 O versionamento segue Semantic Versioning (`MAJOR.MINOR.PATCH`).
 A fonte única da versão em execução é `version.json`.
 
-A versão oficial publicada é `3.0.0`. A tag correspondente é `v3.0.0`.
+A versão oficial publicada passa a ser `3.1.0`. A tag correspondente é `v3.1.0`.
+A baseline de rollback permanece a `3.0.0`, tag `v3.0.0`, commit `85ddb1b8d3cad753771e4a10fcf97b21dddf604d`.
 
+## 3.1.0 — 2026-12-31
 
+Publicação oficial da nova Minha conta, da biblioteca digital e dos layouts institucionais aprovados.
+
+### Novas funcionalidades
+
+- Minha conta da proprietária, dos administradores e dos clientes, com biblioteca digital, histórico de pedidos, Meu perfil e Central de Ajuda.
+- Alteração de senha dentro de Meu perfil. A aba Segurança saiu da conta.
+- Download protegido dos materiais já adquiridos, inclusive quando a atividade foi arquivada.
+
+### Alterações
+
+- Layout novo de Ajuda, Termos de uso, Privacidade e Cancelamento e reembolso, com o componente visual compartilhado.
+- O conteúdo jurídico publicado da `3.0.0` foi preservado nas páginas de Termos, Privacidade e Cancelamento e reembolso, porque as propostas novas ainda não foram validadas.
+- Os avisos jurídicos permanecem nessas páginas.
+
+### Preservado
+
+- Baseline de rollback `3.0.0`, commit `85ddb1b8d3cad753771e4a10fcf97b21dddf604d`.
+- Painel administrativo 3.0 e o layout dos dez módulos.
+- Pix, webhook, conciliação, RLS, PDFs assinados, autenticação e MFA desativado.
+- Nenhum dado pessoal adicional foi publicado.
+
+## 3.1.0-rc.2 — 2026-12-30
+
+Candidata local com o layout aprovado da Minha conta e da política de reembolso. Ainda não publicada.
+
+### Alterações
+
+- A aba e os cards de Segurança da conta saíram de todos os perfis.
+- A alteração de senha, com as mesmas validações, passou para Meu perfil.
+- A navegação da cliente ficou em quatro abas: Minha biblioteca, Meus pedidos, Meu perfil e Central de ajuda.
+- Os perfis administrativos mantêm o acesso destacado ao painel.
+- As páginas Ajuda, Cancelamento e reembolso, Termos de uso e Privacidade passaram a usar o mesmo componente visual.
+- A Ajuda virou Central de Ajuda por categorias e continua usando o suporte já existente em Minha conta.
+- Termos e Privacidade receberam propostas de conteúdo mais completas, ainda com aviso de revisão jurídica.
+- O índice de prévias passou a listar as páginas institucionais em desktop e celular.
+
+### Preservado
+
+- Recuperação de senha, validação de sessão, permissões, RLS e proteção dos dados.
+- Mecanismos internos de autenticação. A interface nova não destaca MFA nem segundo fator.
+- Página de cancelamento e reembolso da candidata anterior.
+- Baseline produtiva `3.0.0`.
+
+## 3.1.0-rc.1 — 2026-12-30
+
+Candidata local da nova área Minha conta. Ainda não publicada.
+
+### Novas funcionalidades
+
+- Central de perfil e acesso para proprietária, super admin e administrador, sem repetir os indicadores do painel 3.0.
+- Central da cliente com biblioteca digital, pedidos, perfil, segurança e ajuda.
+- Biblioteca com busca, filtro, ordenação e download protegido.
+- Página de cancelamento e reembolso reorganizada em quatro seções, com o prazo de 7 dias do artigo 49 do CDC.
+- Prévias locais com dados fictícios para cada perfil.
+
+### Preservado
+
+- Baseline produtiva `3.0.0`.
+- Layout dos dez módulos administrativos.
+- Pix, webhook, RLS, PDFs assinados e MFA desativado.
 
 ## 3.0.0 — 2026-12-30
 

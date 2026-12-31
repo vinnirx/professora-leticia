@@ -1,0 +1,279 @@
+/* Componente compartilhado das páginas institucionais. */
+
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap");
+
+.pagina-institucional {
+  background: #f7fbff;
+}
+
+body.vista-celular.pagina-institucional {
+  max-width: 390px;
+  margin: 0 auto;
+  min-height: 100vh;
+  box-shadow: 0 0 0 1px rgb(111 148 174 / 12%);
+}
+
+.pagina-institucional .documento {
+  width: min(58rem, calc(100% - clamp(1.5rem, 5vw, 3rem)));
+}
+
+.pagina-institucional h1 {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.85rem, 4vw, 2.45rem);
+  line-height: 1.15;
+}
+
+.institucional-kicker {
+  margin: 0.9rem 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.institucional-intro {
+  margin: 0 0 1.2rem;
+  max-width: 42rem;
+}
+
+.institucional-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.institucional-card {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1.05rem 1.1rem 1.15rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: var(--sombra);
+}
+
+.institucional-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.institucional-card p,
+.institucional-card li {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.institucional-card ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.institucional-icone {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.9rem;
+}
+
+.institucional-icone svg {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  max-width: 1.35rem;
+  max-height: 1.35rem;
+}
+
+.ajuda-acoes,
+.institucional-destaque,
+.institucional-acao {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+  margin: 1.2rem 0 1rem;
+  padding: 1.05rem 1.1rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: var(--sombra);
+}
+
+.ajuda-acoes h2,
+.institucional-destaque h2,
+.institucional-acao h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.ajuda-acoes p,
+.institucional-destaque p,
+.institucional-acao p {
+  margin: 0;
+}
+
+.institucional-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.institucional-botao {
+  min-height: 2.8rem;
+  padding-inline: 1.2rem;
+}
+
+.pagina-ajuda .institucional-kicker { color: var(--verde); }
+.pagina-termos .institucional-kicker { color: var(--azul); }
+.pagina-privacidade .institucional-kicker { color: #6d5a8d; }
+.pagina-reembolso .institucional-kicker { color: var(--coral-escuro); }
+
+.pagina-ajuda .ajuda-acoes,
+.pagina-ajuda .institucional-destaque { background: #eef6ea; }
+.pagina-termos .institucional-destaque { background: #eef5f8; }
+.pagina-privacidade .institucional-destaque { background: #f4eefb; }
+.pagina-reembolso .institucional-destaque { background: #fff1ec; }
+
+.icone-verde { background: #eef6ea; color: var(--verde); }
+.icone-azul { background: #eef5f8; color: var(--azul); }
+.icone-lilas { background: #f4eefb; color: #6d5a8d; }
+.icone-coral { background: #fff1ec; color: var(--coral-escuro); }
+.icone-neutro { background: #f7f1e8; color: var(--tinta); }
+
+.pagina-institucional a:focus-visible,
+.pagina-institucional .botao:focus-visible,
+.pagina-institucional .voltar-loja:focus-visible {
+  outline: 3px solid var(--sol);
+  outline-offset: 2px;
+}
+
+.pagina-institucional .voltar-loja,
+.pagina-institucional .botao {
+  min-height: 2.75rem;
+}
+
+.pagina-institucional .leitura-aviso {
+  margin-top: 0.4rem;
+}
+
+.pagina-institucional .leitura-links {
+  margin-top: 0.9rem;
+}
+
+/* Compatibilidade com a política de reembolso já aprovada. */
+.pagina-politica .documento {
+  width: min(58rem, calc(100% - clamp(1.5rem, 5vw, 3rem)));
+}
+
+.politica-kicker {
+  margin: 0.9rem 0 0.25rem;
+  color: var(--coral-escuro);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.politica-intro {
+  margin: -0.4rem 0 1.2rem;
+  max-width: 42rem;
+}
+
+.politica-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.politica-card {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1.05rem 1.1rem 1.15rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: var(--sombra);
+}
+
+.politica-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.politica-card p {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.politica-icone {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.9rem;
+}
+
+.politica-icone svg {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  max-width: 1.35rem;
+  max-height: 1.35rem;
+}
+
+.politica-card-verde .politica-icone { background: #eef6ea; color: var(--verde); }
+.politica-card-coral .politica-icone { background: #fff1ec; color: var(--coral-escuro); }
+.politica-card-azul .politica-icone { background: #eef5f8; color: var(--azul); }
+.politica-card-neutro .politica-icone { background: #f7f1e8; color: var(--tinta); }
+
+.politica-acao {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: start;
+  margin: 1.2rem 0 1rem;
+  padding: 1.05rem 1.1rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: var(--sombra);
+}
+
+.politica-acao p { margin: 0; }
+
+.politica-ajuda {
+  min-height: 2.8rem;
+  padding-inline: 1.2rem;
+}
+
+@media (max-width: 720px) {
+  .institucional-grade,
+  .politica-grade { grid-template-columns: 1fr; }
+  .ajuda-acoes,
+  .institucional-destaque,
+  .institucional-acao,
+  .politica-acao { justify-items: stretch; }
+  .institucional-botao,
+  .institucional-acoes .botao,
+  .politica-ajuda { width: 100%; text-align: center; }
+}
+
+@media (max-width: 412px) {
+  .pagina-institucional .documento,
+  .pagina-politica .documento {
+    width: calc(100% - 1.25rem);
+  }
+
+  .institucional-card,
+  .politica-card,
+  .ajuda-acoes,
+  .institucional-destaque,
+  .institucional-acao,
+  .politica-acao {
+    padding: 0.95rem 0.9rem 1rem;
+  }
+}

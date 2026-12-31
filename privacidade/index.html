@@ -4,37 +4,42 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Privacidade — Inclusão no Cotidiano</title>
-    <link rel="stylesheet" href="../css/styles.css?v=129&b=3.0.0" />
+    <link rel="stylesheet" href="../css/styles.css?v=129&b=3.1.0" />
+    <link rel="stylesheet" href="../css/institucional.css?v=1&b=3.1.0" />
   </head>
-  <body>
+  <body class="pagina-institucional pagina-privacidade pagina-politica">
+    <a class="skip" href="#politica-privacidade">Ir para a privacidade</a>
     <header class="cabecalho">
       <a class="logo" href="../"><img src="../img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" /></a>
     </header>
-    <main class="conta documento">
+    <main class="conta documento" id="politica-privacidade">
       <a class="botao botao-secundario voltar-loja" href="../" data-voltar-loja>← Voltar à loja</a>
+      <p class="institucional-kicker">Documento da loja</p>
       <h1>Política de privacidade</h1>
-      <article class="leitura">
-        <section>
-          <h2><span>1.</span> Dados da conta</h2>
+      <div class="institucional-grade">
+        <article class="institucional-card">
+          <span class="institucional-icone icone-lilas" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.1"/><path d="M5.5 19.2c.8-3.2 3.3-5 6.5-5s5.7 1.8 6.5 5"/></svg></span>
+          <h2>Dados da conta</h2>
           <p>A conta guarda o nome e o e-mail necessários para identificar a compra e liberar o download.</p>
           <ul>
             <li>A senha não fica no site.</li>
             <li>Pedidos, materiais pagos e solicitações de ajuda ficam vinculados à própria conta.</li>
           </ul>
-        </section>
-        <section>
-          <h2><span>2.</span> Quem consulta</h2>
+        </article>
+        <article class="institucional-card">
+          <span class="institucional-icone icone-lilas" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9" rx="1.6"/><path d="M8.2 10.5V8.2a3.8 3.8 0 0 1 7.6 0v2.3"/></svg></span>
+          <h2>Quem consulta</h2>
           <p>Somente a proprietária e administradores autorizados consultam a lista de clientes e os pedidos de ajuda.</p>
           <ul>
             <li>Um cliente não vê os dados de outra pessoa.</li>
             <li>Confirmação de e-mail e último acesso só entram nessa consulta por uma função protegida no servidor, sem senha, token ou chave privilegiada.</li>
           </ul>
-        </section>
-        <p class="leitura-aviso">Este texto ainda precisa de revisão jurídica antes de ser tratado como a versão definitiva.</p>
-        <nav class="leitura-links" aria-label="Documentos relacionados">
-          <a href="../ajuda/">Central de Ajuda</a>
-        </nav>
-      </article>
+        </article>
+      </div>
+      <p class="leitura-aviso">Este texto ainda precisa de revisão jurídica antes de ser tratado como a versão definitiva.</p>
+      <nav class="leitura-links" aria-label="Documentos relacionados">
+        <a href="../ajuda/">Central de Ajuda</a>
+      </nav>
     </main>
     <footer class="rodape">
       <img src="../img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" />
@@ -47,8 +52,9 @@
       <p>Copyright © 2027 Inclusão no Cotidiano.<br />Todos os direitos reservados.</p>
       <p class="versao-sistema" data-versao></p>
     </footer>
-    <script type="module" src="../js/voltar-loja.js?v=1&b=3.0.0"></script>
-    <script src="../js/versao-build.js?b=3.0.0"></script>
-    <script src="../js/versao.js?b=3.0.0"></script>
+    <script type="module" src="../js/voltar-loja.js?v=1&b=3.1.0"></script>
+    <script src="../js/institucional.js?v=1&b=3.1.0"></script>
+    <script src="../js/versao-build.js?b=3.1.0"></script>
+    <script src="../js/versao.js?b=3.1.0"></script>
   </body>
 </html>

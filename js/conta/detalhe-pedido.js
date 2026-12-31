@@ -1,4 +1,4 @@
-import { moeda, quando } from "./avisos.js?b=3.0.0";
+import { moeda, quando } from "./avisos.js?b=3.1.0";
 
 const AUSENTE = "Não disponível";
 

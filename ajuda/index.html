@@ -3,21 +3,75 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ajuda — Inclusão no Cotidiano</title>
-    <link rel="stylesheet" href="../css/styles.css?v=129&b=3.0.0" />
+    <title>Ajuda e suporte — Inclusão no Cotidiano</title>
+    <link rel="stylesheet" href="../css/styles.css?v=129&b=3.1.0" />
+    <link rel="stylesheet" href="../css/institucional.css?v=1&b=3.1.0" />
   </head>
-  <body>
+  <body class="pagina-institucional pagina-ajuda">
+    <a class="skip" href="#central-ajuda">Ir para a Central de Ajuda</a>
     <header class="cabecalho">
       <a class="logo" href="../"><img src="../img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" /></a>
     </header>
-    <main class="conta">
+    <main class="conta documento" id="central-ajuda">
+      <a class="botao botao-secundario voltar-loja" href="../" data-voltar-loja>← Voltar à loja</a>
+      <p class="institucional-kicker">Central de Ajuda</p>
       <h1>Ajuda e suporte</h1>
-      <p>Entre na sua conta e use Preciso de ajuda para falar sobre pagamento, download, arquivo com problema, cancelamento ou outro assunto. O pedido fica ligado à sua conta, recebe um protocolo e a resposta aparece em Minha Conta.</p>
-      <div class="ajuda-acoes">
-        <a class="botao" href="../minha-conta/">Ir para Minha conta</a>
-        <p>Contato oficial: <a href="mailto:leticiapimenteldemacedo@gmail.com">leticiapimenteldemacedo@gmail.com</a></p>
-        <p><a href="../reembolso/">Cancelamento e reembolso</a></p>
+      <p class="institucional-intro">Escolha o assunto e abra o atendimento pela sua conta. O pedido recebe um protocolo, e a resposta aparece em Minha conta. Este é o mesmo sistema de suporte já usado no painel da loja.</p>
+      <div class="institucional-grade">
+        <article class="institucional-card">
+          <span class="institucional-icone icone-verde" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="11" rx="1.8"/><path d="M3.5 10h17"/><path d="M7 14.5h3"/></svg>
+          </span>
+          <h2>Pagamentos</h2>
+          <p>Use este assunto se o Pix não foi gerado, se o pagamento ainda está em conferência ou se o pedido precisa de conferência.</p>
+        </article>
+        <article class="institucional-card">
+          <span class="institucional-icone icone-verde" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v10"/><path d="m8.2 11.2 3.8 3.8 3.8-3.8"/><path d="M5 18.5h14"/></svg>
+          </span>
+          <h2>Meus downloads</h2>
+          <p>O PDF sai por um link temporário, depois do pagamento confirmado. Se o download não abrir, peça ajuda pela conta.</p>
+        </article>
+        <article class="institucional-card">
+          <span class="institucional-icone icone-verde" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.2L19 8.3V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5Z"/><path d="M14 3.5V8h4.8"/><path d="M9 13h6M9 16.5h4"/></svg>
+          </span>
+          <h2>Problemas com arquivos</h2>
+          <p>Se o arquivo não abrir, vier incorreto ou incompleto, descreva o material e o código do pedido quando houver.</p>
+        </article>
+        <article class="institucional-card">
+          <span class="institucional-icone icone-verde" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.8V12l2.8 1.8"/></svg>
+          </span>
+          <h2>Cancelamento e reembolso</h2>
+          <p>Leia a política da loja e, se precisar, abra a solicitação pela conta com o código do pedido.</p>
+          <p><a href="../reembolso/">Ler cancelamento e reembolso</a></p>
+        </article>
+        <article class="institucional-card">
+          <span class="institucional-icone icone-verde" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.1"/><path d="M5.5 19.2c.8-3.2 3.3-5 6.5-5s5.7 1.8 6.5 5"/></svg>
+          </span>
+          <h2>Minha conta</h2>
+          <p>Entre com o e-mail da compra para ver a biblioteca, os pedidos, o perfil e as solicitações já abertas.</p>
+        </article>
+        <article class="institucional-card">
+          <span class="institucional-icone icone-verde" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5h14A1.5 1.5 0 0 1 20.5 8v7A1.5 1.5 0 0 1 19 16.5H10l-4.2 3.2V16.5H5A1.5 1.5 0 0 1 3.5 15V8A1.5 1.5 0 0 1 5 6.5Z"/></svg>
+          </span>
+          <h2>Falar com a Letícia</h2>
+          <p>O contato oficial da loja é <a href="mailto:leticiapimenteldemacedo@gmail.com">leticiapimenteldemacedo@gmail.com</a>.</p>
+        </article>
       </div>
+      <section class="ajuda-acoes" aria-labelledby="abrir-atendimento">
+        <h2 id="abrir-atendimento">Abrir e acompanhar um pedido de ajuda</h2>
+        <p>Entre na sua conta e use Preciso de ajuda para falar sobre pagamento, download, arquivo com problema, cancelamento ou outro assunto. O pedido fica ligado à sua conta, recebe um protocolo e a resposta aparece em Minha Conta.</p>
+        <div class="institucional-acoes">
+          <a class="botao" href="../minha-conta/">Ir para Minha conta</a>
+          <a class="botao botao-secundario institucional-botao" href="../entrar/">Entrar</a>
+        </div>
+        <p>Se você não consegue entrar, escreva para o e-mail oficial e informe o e-mail da compra. Não envie senha.</p>
+        <p><a href="../reembolso/">Cancelamento e reembolso</a></p>
+      </section>
     </main>
     <footer class="rodape">
       <img src="../img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" />
@@ -28,9 +82,12 @@
         <a href="../privacidade/">Privacidade</a>
       </nav>
       <p>Contato oficial: <a href="mailto:leticiapimenteldemacedo@gmail.com">leticiapimenteldemacedo@gmail.com</a></p>
+      <p>Copyright © 2027 Inclusão no Cotidiano.<br />Todos os direitos reservados.</p>
       <p class="versao-sistema" data-versao></p>
     </footer>
-    <script src="../js/versao-build.js?b=3.0.0"></script>
-    <script src="../js/versao.js?b=3.0.0"></script>
+    <script type="module" src="../js/voltar-loja.js?v=1&b=3.1.0"></script>
+    <script src="../js/institucional.js?v=1&b=3.1.0"></script>
+    <script src="../js/versao-build.js?b=3.1.0"></script>
+    <script src="../js/versao.js?b=3.1.0"></script>
   </body>
 </html>

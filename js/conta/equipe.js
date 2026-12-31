@@ -1,5 +1,5 @@
-import { administra, rotuloPapel } from "./papeis.js?b=3.0.0";
-import { aviso, quando } from "./avisos.js?b=3.0.0";
+import { administra, rotuloPapel } from "./papeis.js?b=3.1.0";
+import { aviso, quando } from "./avisos.js?b=3.1.0";
 
 function coroa() {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");

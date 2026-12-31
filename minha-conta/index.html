@@ -5,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; connect-src 'self' https://*.supabase.co http://127.0.0.1:54321 http://localhost:54321 https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self'" />
-    <script src="../js/protecao.js?v=1&b=3.0.0"></script>
+    <script src="../js/protecao.js?v=1&b=3.1.0"></script>
     <title>Minha conta — Inclusão no Cotidiano</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="../css/styles.css?v=129&b=3.0.0" />
-    <link rel="stylesheet" href="../css/conta.css?v=18&b=3.0.0" />
+    <link rel="stylesheet" href="../css/styles.css?v=129&b=3.1.0" />
+    <link rel="stylesheet" href="../css/conta.css?v=21&b=3.1.0" />
   </head>
   <body data-pagina="minhas">
+    <a class="skip" href="#conteudo-conta">Ir para o conteúdo</a>
     <header class="cabecalho">
       <a class="logo" href="../">
         <img src="../img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" />
@@ -33,55 +34,129 @@
       </nav>
     </header>
 
-    <main class="conta">
+    <main class="conta conta-hub" id="conteudo-conta">
+      <p id="conta-vazia" hidden></p>
+
       <section id="conta-admin" class="conta-admin" hidden>
         <div class="conta-topo">
-          <div>
-            <p class="conta-cargo" id="conta-cargo"></p>
-            <h1 id="saudacao-admin">Minha conta</h1>
-            <p id="conta-admin-texto"></p>
+          <div class="conta-identidade">
+            <span class="conta-avatar" id="avatar-admin" aria-hidden="true">P</span>
+            <div>
+              <p class="conta-cargo" id="conta-cargo"></p>
+              <h1 id="saudacao-admin">Minha conta</h1>
+              <p id="conta-admin-texto"></p>
+            </div>
           </div>
           <button class="botao botao-secundario" id="sair-admin" type="button" data-sair-conta hidden>Sair</button>
         </div>
-        <a class="botao conta-destaque" id="abrir-painel" href="../gerenciar/">Gerenciar loja</a>
-        <p id="indicadores-aviso" class="aviso-conta" hidden></p>
-        <div class="indicadores" id="indicadores-conta"></div>
-        <nav class="atalhos-conta" id="atalhos-conta" aria-label="Atalhos da loja"></nav>
-        <button class="botao botao-secundario" id="mostrar-compras" type="button" aria-expanded="false" aria-controls="area-compras">Minhas compras</button>
+        <a class="botao conta-destaque" id="abrir-painel" href="../gerenciar/">Abrir painel administrativo</a>
       </section>
-      <section id="area-compras">
-        <h2 id="materiais" class="titulo-materiais" hidden>Meus materiais</h2>
-        <div class="conta-topo" id="topo-cliente">
-          <h1 id="saudacao">Minha conta</h1>
-          <button class="botao botao-secundario" id="sair" type="button" data-sair-conta hidden>Sair</button>
+
+      <section id="topo-cliente" class="conta-cabeca" hidden>
+        <div class="conta-identidade">
+          <span class="conta-avatar" id="avatar-cliente" aria-hidden="true">C</span>
+          <div>
+            <p class="conta-cargo" id="cargo-cliente">Cliente</p>
+            <h1 id="saudacao">Minha conta</h1>
+            <p id="conta-cliente-texto">Sua biblioteca, seus pedidos e os dados desta conta.</p>
+          </div>
         </div>
-        <h2 id="titulo-compras" hidden>Minhas compras</h2>
-        <p id="conta-vazia" hidden></p>
+        <button class="botao botao-secundario" id="sair" type="button" data-sair-conta hidden>Sair</button>
+      </section>
+
+      <div class="indicadores" id="indicadores-cliente" hidden></div>
+
+      <nav class="conta-nav" id="nav-conta" aria-label="Áreas da conta" hidden></nav>
+
+      <section id="area-biblioteca" class="conta-secao" hidden>
+        <div class="conta-secao-topo">
+          <h2 id="materiais">Minha biblioteca</h2>
+          <p>Os materiais desta conta, com download protegido.</p>
+        </div>
+        <form class="filtros-linha" id="filtros-biblioteca">
+          <label>Buscar
+            <input id="busca-biblioteca" type="search" maxlength="80" placeholder="Nome do material" />
+          </label>
+          <label>Categoria
+            <select id="filtro-categoria">
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <label>Ordenar
+            <select id="ordem-biblioteca">
+              <option value="nome">Nome</option>
+              <option value="data">Data de aquisição</option>
+            </select>
+          </label>
+        </form>
+        <p id="biblioteca-vazia" hidden></p>
+        <div class="grade-biblioteca" id="lista-biblioteca"></div>
+      </section>
+
+      <section id="area-compras" class="conta-secao" hidden>
+        <h2 id="titulo-compras">Meus pedidos</h2>
         <div class="lista-conta" id="lista-pedidos"></div>
       </section>
-      <button class="botao botao-secundario" id="abrir-ajuda" type="button" hidden>Preciso de ajuda</button>
-      <section id="ajuda-conta" class="ajuda-conta" hidden>
-          <h2>Preciso de ajuda</h2>
-          <p>Escolha o assunto e envie a mensagem. Você recebe um protocolo e lê a resposta nesta página. O contato oficial é <a href="mailto:leticiapimenteldemacedo@gmail.com">leticiapimenteldemacedo@gmail.com</a>.</p>
-          <form id="form-ajuda" class="filtros-ajuda">
-            <label>Assunto
-              <select name="assunto">
-                <option value="pagamento">Problema com pagamento</option>
-                <option value="download">Não consigo baixar meu PDF</option>
-                <option value="acesso">Não consigo acessar a conta</option>
-                <option value="material">Material incorreto ou arquivo com problema</option>
-                <option value="reembolso">Cancelamento ou reembolso</option>
-                <option value="outro">Outro assunto</option>
-              </select>
+
+      <section id="area-perfil" class="conta-secao" hidden>
+        <h2>Meu perfil</h2>
+        <dl class="conta-dados">
+          <div><dt>Nome cadastrado</dt><dd id="perfil-nome">—</dd></div>
+          <div><dt>E-mail</dt><dd id="perfil-email">—</dd></div>
+          <div><dt>Função</dt><dd id="perfil-papel">—</dd></div>
+        </dl>
+        <p class="miudo">O nome e o e-mail desta conta aparecem só para você. A alteração desses dados pede confirmação e ainda não está disponível nesta candidata.</p>
+        <div class="conta-senha">
+          <h3>Alterar senha</h3>
+          <form id="form-senha" class="conta-form">
+            <label>Senha atual
+              <input name="atual" type="password" autocomplete="current-password" required />
             </label>
-            <label>Pedido, se houver <input name="pedido" type="text" maxlength="80" /></label>
-            <label>Mensagem <textarea name="texto" rows="4" required></textarea></label>
-            <button class="botao" type="submit">Enviar pedido de ajuda</button>
+            <label>Nova senha
+              <input name="nova" type="password" autocomplete="new-password" minlength="8" required />
+            </label>
+            <label>Repetir a nova senha
+              <input name="confirma" type="password" autocomplete="new-password" minlength="8" required />
+            </label>
+            <button class="botao" type="submit">Alterar senha</button>
           </form>
-          <p class="aviso-conta" id="ajuda-aviso" role="status"></p>
-          <div id="minhas-solicitacoes"></div>
-          <p class="miudo"><a href="../reembolso/">Política de cancelamento e reembolso</a></p>
-        </section>
+          <p class="aviso-conta" id="senha-aviso" role="status"></p>
+          <p><a href="../recuperar-senha/">Esqueci a senha</a></p>
+          <button class="botao botao-secundario" type="button" data-sair-conta>Encerrar sessão</button>
+        </div>
+      </section>
+
+      <button class="botao botao-secundario" id="abrir-ajuda" type="button" hidden>Central de ajuda</button>
+      <section id="ajuda-conta" class="ajuda-conta conta-secao" hidden>
+        <h2>Central de ajuda</h2>
+        <div class="ajuda-grade">
+          <article><h3>Downloads</h3><p>O PDF sai por um link temporário, depois do pagamento confirmado.</p></article>
+          <article><h3>Pagamentos</h3><p>O Pix usa o mesmo pedido. Não gere outra cobrança se o pagamento ainda estiver em conferência.</p></article>
+          <article><h3>Acesso à conta</h3><p>Entre com o e-mail da compra. Se a sessão expirar, entre de novo para ver a biblioteca.</p></article>
+          <article><h3>Cancelamento e reembolso</h3><p><a href="../reembolso/">Ler a política de cancelamento e reembolso</a></p></article>
+          <article><h3>Falar com a Letícia</h3><p>Contato oficial: <a href="mailto:leticiapimenteldemacedo@gmail.com">leticiapimenteldemacedo@gmail.com</a></p></article>
+          <article><h3>Termos e privacidade</h3><p><a href="../termos/">Termos de uso</a> · <a href="../privacidade/">Política de privacidade</a></p></article>
+        </div>
+        <p>Escolha o assunto e envie a mensagem. Você recebe um protocolo e lê a resposta nesta página.</p>
+        <form id="form-ajuda" class="filtros-ajuda">
+          <label>Assunto
+            <select name="assunto">
+              <option value="pagamento">Problema com pagamento</option>
+              <option value="download">Não consigo baixar meu PDF</option>
+              <option value="acesso">Não consigo acessar a conta</option>
+              <option value="material">Material incorreto ou arquivo com problema</option>
+              <option value="reembolso">Cancelamento ou reembolso</option>
+              <option value="outro">Outro assunto</option>
+            </select>
+          </label>
+          <label>Pedido, se houver <input name="pedido" type="text" maxlength="80" /></label>
+          <label>Mensagem <textarea name="texto" rows="4" required></textarea></label>
+          <button class="botao" type="submit">Enviar pedido de ajuda</button>
+        </form>
+        <p class="aviso-conta" id="ajuda-aviso" role="status"></p>
+        <div id="minhas-solicitacoes"></div>
+      </section>
+      <p class="versao-sistema conta-versao" data-versao></p>
     </main>
     <footer class="rodape">
       <img src="../img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" />
@@ -95,10 +170,10 @@
       <p class="versao-sistema" data-versao></p>
     </footer>
 
-    <script src="../js/vendor/supabase.js?v=1&b=3.0.0"></script>
-    <script type="module" src="../js/sessao.js?v=51&b=3.0.0"></script>
-    <script type="module" src="../js/conta.js?v=79&b=3.0.0"></script>
-    <script src="../js/versao-build.js?b=3.0.0"></script>
-    <script src="../js/versao.js?b=3.0.0"></script>
+    <script src="../js/vendor/supabase.js?v=1&b=3.1.0"></script>
+    <script type="module" src="../js/sessao.js?v=51&b=3.1.0"></script>
+    <script type="module" src="../js/conta.js?v=80&b=3.1.0"></script>
+    <script src="../js/versao-build.js?b=3.1.0"></script>
+    <script src="../js/versao.js?b=3.1.0"></script>
   </body>
 </html>

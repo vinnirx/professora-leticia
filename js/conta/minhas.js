@@ -1,12 +1,22 @@
-import { origemDaImagemPix } from "../imagem-pix.js?v=1&b=3.0.0";
-import { aviso, moeda, quando } from "./avisos.js?b=3.0.0";
-import { protocoloVisivel, rotuloSolicitacao } from "../suporte.js?v=1&b=3.0.0";
-import { acionarSaida } from "./saida.js?b=3.0.0";
-import { leituraAdministrativa, resumoAdministrativo } from "./apresentacao.js?v=6&b=3.0.0";
-import { administra } from "./papeis.js?b=3.0.0";
-import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2&b=3.0.0";
-import { rota } from "../rotas.js?b=3.0.0";
-import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js?b=3.0.0";
+import { origemDaImagemPix } from "../imagem-pix.js?v=1&b=3.1.0";
+import { aviso, moeda, quando } from "./avisos.js?b=3.1.0";
+import { protocoloVisivel, rotuloSolicitacao } from "../suporte.js?v=1&b=3.1.0";
+import { acionarSaida } from "./saida.js?b=3.1.0";
+import { administra, rotuloPapel } from "./papeis.js?b=3.1.0";
+import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2&b=3.1.0";
+import { enderecoDeMidia, rota } from "../rotas.js?b=3.1.0";
+import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js?b=3.1.0";
+import {
+  categoriasDaBiblioteca,
+  filtrarBiblioteca,
+  indicadoresCliente,
+  inicialDoNome,
+  materiaisDaBiblioteca,
+  ordenarBiblioteca,
+  podeAbrirPainel,
+  rotuloStatusPedido,
+  saudacaoDaConta,
+} from "./biblioteca.js?b=3.1.0";
 
 function contato(pedido, motivo) {
   const link = document.createElement("a");
@@ -27,10 +37,20 @@ function cartaoPedido(pedido, loja) {
   const artigo = document.createElement("article");
   artigo.className = "item-conta";
   const titulo = document.createElement("h3");
-  titulo.textContent = pedido.titulo;
+  titulo.textContent = `Pedido ${pedido.txid}`;
   const meta = document.createElement("p");
-  meta.textContent = `${moeda.format(Number(pedido.valor))} · pedido ${pedido.txid}`;
+  const data = pedido.criado_em ? quando.format(new Date(pedido.criado_em)) : "";
+  const quantidade = (pedido.atividades || [pedido.atividade_id]).filter(Boolean).length;
+  meta.textContent = `${moeda.format(Number(pedido.valor))}${data ? ` · ${data}` : ""} · ${quantidade} ${quantidade === 1 ? "material" : "materiais"}`;
   artigo.append(titulo, meta);
+  const itens = document.createElement("ul");
+  itens.className = "pedido-itens";
+  materiaisDoPedido(pedido).forEach((material) => {
+    const linha = document.createElement("li");
+    linha.textContent = material.titulo;
+    itens.append(linha);
+  });
+  artigo.append(itens);
   const estado = document.createElement("p");
   estado.className = "aviso-conta";
   estado.setAttribute("role", "status");
@@ -48,7 +68,7 @@ function cartaoPedido(pedido, loja) {
   }
   if (pedido.status !== "pago") {
     artigo.append(
-      selo("espera", "Consultando pedido"),
+      selo("espera", rotuloStatusPedido(pedido.status)),
       estado,
       contato(pedido, "Meu Pix ainda não foi confirmado."),
     );
@@ -57,7 +77,7 @@ function cartaoPedido(pedido, loja) {
     return artigo;
   }
   artigo.append(selo("ok", "Pagamento confirmado"), estado, contato(pedido, "Preciso de ajuda com este pedido."));
-  estado.textContent = "Pagamento confirmado. O material aparece quando a liberação estiver pronta.";
+  estado.textContent = "Pagamento confirmado. Os materiais desta compra ficam na biblioteca.";
   acompanharPedido(artigo, pedido, loja, "confirmar");
   return artigo;
 }
@@ -79,7 +99,7 @@ function botaoDownload(pedido, loja, material) {
   botao.type = "button";
   botao.textContent = "Baixar PDF";
   botao.addEventListener("click", async () => {
-    const artigo = botao.closest(".item-conta");
+    const artigo = botao.closest(".item-conta, .card-biblioteca");
     const estado = artigo?.querySelector(".aviso-conta");
     botao.disabled = true;
     try {
@@ -415,16 +435,8 @@ function ligarSaida(loja) {
 
 function abrirMateriaisPedidos() {
   if (location.hash !== "#materiais") return;
-  const compras = document.querySelector("#area-compras");
-  const titulo = document.querySelector("#materiais");
-  const botao = document.querySelector("#mostrar-compras");
-  if (compras) compras.hidden = false;
-  if (titulo) titulo.hidden = false;
-  if (botao) {
-    botao.setAttribute("aria-expanded", "true");
-    botao.textContent = "Ocultar minhas compras";
-  }
-  (titulo || compras)?.scrollIntoView({ block: "start" });
+  mostrarSecao("biblioteca");
+  document.querySelector("#materiais")?.scrollIntoView({ block: "start" });
 }
 
 function linkDaEntrada() {
@@ -456,46 +468,183 @@ function indicador(item) {
   return artigo;
 }
 
-function mostrarAdministracao(dados, resumo) {
+function mostrarSecao(nome) {
+  const mapa = {
+    biblioteca: "#area-biblioteca",
+    pedidos: "#area-compras",
+    perfil: "#area-perfil",
+    ajuda: "#ajuda-conta",
+  };
+  Object.entries(mapa).forEach(([chave, seletor]) => {
+    const secao = document.querySelector(seletor);
+    if (secao) secao.hidden = chave !== nome;
+  });
+  document.querySelectorAll("#nav-conta button").forEach((botao) => {
+    botao.toggleAttribute("aria-current", botao.dataset.secao === nome);
+    if (botao.dataset.secao === nome) botao.setAttribute("aria-current", "page");
+    else botao.removeAttribute("aria-current");
+  });
+  const ajuda = document.querySelector("#abrir-ajuda");
+  if (ajuda) ajuda.hidden = true;
+}
+
+function montarNavegacao(gestao) {
+  const nav = document.querySelector("#nav-conta");
+  if (!nav) return;
+  const itens = gestao
+    ? [
+      ["biblioteca", "Meus materiais"],
+      ["pedidos", "Minhas compras"],
+      ["perfil", "Meu perfil"],
+      ["ajuda", "Central de ajuda"],
+    ]
+    : [
+      ["biblioteca", "Minha biblioteca"],
+      ["pedidos", "Meus pedidos"],
+      ["perfil", "Meu perfil"],
+      ["ajuda", "Central de ajuda"],
+    ];
+  nav.replaceChildren();
+  itens.forEach(([id, texto]) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.dataset.secao = id;
+    botao.textContent = texto;
+    botao.addEventListener("click", () => mostrarSecao(id));
+    nav.append(botao);
+  });
+  nav.hidden = false;
+}
+
+function cartaoBiblioteca(material, loja) {
+  const artigo = document.createElement("article");
+  artigo.className = "card-biblioteca";
+  if (material.capa) {
+    const imagem = document.createElement("img");
+    imagem.src = enderecoDeMidia(material.capa);
+    imagem.alt = `Capa de ${material.titulo}`;
+    artigo.append(imagem);
+  } else {
+    const vazia = document.createElement("div");
+    vazia.className = "capa-vazia";
+    vazia.textContent = "Sem capa cadastrada";
+    artigo.append(vazia);
+  }
+  const titulo = document.createElement("h3");
+  titulo.textContent = material.titulo;
+  artigo.append(titulo);
+  const meta = document.createElement("p");
+  meta.className = "meta-material";
+  [material.categoria, material.formato, material.paginas, material.tamanho, material.arquivado ? "Arquivado, já adquirido" : ""]
+    .filter(Boolean)
+    .forEach((texto) => {
+      const seloMeta = document.createElement("span");
+      seloMeta.textContent = texto;
+      meta.append(seloMeta);
+    });
+  artigo.append(meta);
+  const estado = document.createElement("p");
+  estado.className = "aviso-conta";
+  estado.setAttribute("role", "status");
+  estado.textContent = material.download ? "Disponível para download." : "Download indisponível.";
+  artigo.append(estado);
+  if (material.download) artigo.append(botaoDownload({ txid: material.txid }, loja, material));
+  return artigo;
+}
+
+function pintarBiblioteca(loja, biblioteca) {
+  const lista = document.querySelector("#lista-biblioteca");
+  const vazio = document.querySelector("#biblioteca-vazia");
+  const busca = document.querySelector("#busca-biblioteca")?.value || "";
+  const categoria = document.querySelector("#filtro-categoria")?.value || "";
+  const ordem = document.querySelector("#ordem-biblioteca")?.value || "nome";
+  const visiveis = ordenarBiblioteca(filtrarBiblioteca(biblioteca, { termo: busca, categoria }), ordem);
+  lista.replaceChildren();
+  const filtros = document.querySelector("#filtros-biblioteca");
+  if (filtros) filtros.hidden = !biblioteca.length;
+  if (!biblioteca.length) {
+    vazio.hidden = false;
+    escrever(vazio, "Você ainda não tem materiais nesta conta.", rota("atividades/"), "Explorar materiais");
+    return;
+  }
+  if (!visiveis.length) {
+    vazio.hidden = false;
+    vazio.textContent = "Nenhum material encontrado com essa busca.";
+    return;
+  }
+  vazio.hidden = true;
+  visiveis.forEach((material) => lista.append(cartaoBiblioteca(material, loja)));
+}
+
+function preencherCategorias(biblioteca) {
+  const select = document.querySelector("#filtro-categoria");
+  if (!select) return;
+  const atual = select.value;
+  select.replaceChildren(new Option("Todas", ""));
+  categoriasDaBiblioteca(biblioteca).forEach((categoria) => select.append(new Option(categoria, categoria)));
+  select.value = atual;
+}
+
+function mostrarAdministracao(dados) {
   const bloco = document.querySelector("#conta-admin");
-  const compras = document.querySelector("#area-compras");
-  compras.hidden = true;
   bloco.classList.add("liberado");
   bloco.hidden = false;
   document.querySelector("#topo-cliente").hidden = true;
-  document.querySelector("#titulo-compras").hidden = false;
-  document.querySelector("#conta-cargo").textContent = resumo.cargo;
-  document.querySelector("#saudacao-admin").textContent = dados?.nome ? `Olá, ${dados.nome}` : "Conta administrativa";
-  document.querySelector("#conta-admin-texto").textContent = resumo.texto;
-  document.querySelector("#abrir-painel").href = rota("gerenciar/");
+  document.querySelector("#conta-cargo").textContent = rotuloPapel(dados?.papel);
+  document.querySelector("#saudacao-admin").textContent = saudacaoDaConta(dados?.nome);
+  document.querySelector("#conta-admin-texto").textContent = "Esta é a sua central de perfil e acesso. Os números da loja ficam no painel administrativo.";
+  document.querySelector("#avatar-admin").textContent = inicialDoNome(dados?.nome);
+  const painel = document.querySelector("#abrir-painel");
+  painel.hidden = !podeAbrirPainel(dados);
+  painel.href = rota("gerenciar/");
   document.querySelector("#sair-admin").hidden = false;
-  const caixa = document.querySelector("#indicadores-conta");
-  const avisoIndicadores = document.querySelector("#indicadores-aviso");
-  if (!resumo.indicadores) {
-    avisoIndicadores.hidden = false;
-    avisoIndicadores.textContent = "Não consegui ler os números da loja agora. O gerenciamento continua disponível.";
-  } else {
-    caixa.replaceChildren(...resumo.indicadores.map(indicador));
-    if (resumo.semPedidos) {
-      avisoIndicadores.hidden = false;
-      avisoIndicadores.classList.add("aviso-ok");
-      avisoIndicadores.textContent = "Ainda não há pedidos. Os materiais cadastrados continuam na loja.";
+}
+
+function mostrarCliente(dados) {
+  document.querySelector("#conta-admin").hidden = true;
+  document.querySelector("#topo-cliente").hidden = false;
+  document.querySelector("#saudacao").textContent = saudacaoDaConta(dados?.nome);
+  document.querySelector("#avatar-cliente").textContent = inicialDoNome(dados?.nome);
+  document.querySelector("#cargo-cliente").textContent = rotuloPapel(dados?.papel);
+  document.querySelector("#sair").hidden = false;
+}
+
+function preencherPerfil(dados) {
+  document.querySelector("#perfil-nome").textContent = dados?.nome || "Nome não informado";
+  document.querySelector("#perfil-email").textContent = dados?.email || "E-mail não informado";
+  document.querySelector("#perfil-papel").textContent = rotuloPapel(dados?.papel);
+}
+
+function ligarSenha(loja, dados) {
+  document.querySelector("#form-senha")?.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const formulario = evento.currentTarget;
+    const campos = new FormData(formulario);
+    const atual = String(campos.get("atual") || "");
+    const nova = String(campos.get("nova") || "");
+    const confirma = String(campos.get("confirma") || "");
+    const estado = document.querySelector("#senha-aviso");
+    if (nova.length < 8) {
+      aviso(estado, "A nova senha precisa ter 8 caracteres ou mais.");
+      return;
     }
-  }
-  const atalhos = document.querySelector("#atalhos-conta");
-  resumo.atalhos.forEach((atalho) => {
-    const link = document.createElement("a");
-    link.className = "atalho-conta";
-    link.href = rota(`gerenciar/#${atalho.hash}`);
-    link.textContent = atalho.texto;
-    atalhos.append(link);
-  });
-  const botao = document.querySelector("#mostrar-compras");
-  botao.addEventListener("click", () => {
-    const aberto = compras.hidden;
-    compras.hidden = !aberto;
-    botao.setAttribute("aria-expanded", String(aberto));
-    botao.textContent = aberto ? "Ocultar minhas compras" : "Minhas compras";
+    if (nova !== confirma) {
+      aviso(estado, "A confirmação não confere com a nova senha.");
+      return;
+    }
+    const sessao = await loja.sessao();
+    if (!sessao) {
+      aviso(estado, "Esta sessão não está mais ativa. Entre de novo.");
+      return;
+    }
+    const conferida = await loja.entrar({ email: dados?.email, senha: atual });
+    if (!conferida.ok) {
+      aviso(estado, "A senha atual não confere.");
+      return;
+    }
+    const gravada = await loja.definirNovaSenha(nova);
+    aviso(estado, gravada.ok ? "Senha alterada." : gravada.mensagem, Boolean(gravada.ok));
+    if (gravada.ok) formulario.reset();
   });
 }
 
@@ -566,16 +715,23 @@ async function mostrarSolicitacoes(loja) {
 export async function iniciarMinhas(loja) {
   const lista = document.querySelector("#lista-pedidos");
   const vazio = document.querySelector("#conta-vazia");
-  const saudacao = document.querySelector("#saudacao");
   ligarSaida(loja);
 
+  const esconderHub = () => {
+    ["#conta-admin", "#topo-cliente", "#indicadores-cliente", "#nav-conta", "#area-biblioteca", "#area-compras", "#area-perfil", "#ajuda-conta", "#abrir-ajuda"].forEach((seletor) => {
+      const bloco = document.querySelector(seletor);
+      if (bloco) bloco.hidden = true;
+    });
+  };
   if (!loja.configurada) {
+    esconderHub();
     vazio.hidden = false;
     vazio.textContent = "A conta ainda não está ligada ao banco. O próximo passo é criar o projeto no Supabase.";
     return;
   }
   const sessao = await loja.sessao();
   if (!sessao) {
+    esconderHub();
     vazio.hidden = false;
     escrever(vazio, "Entre para ver os materiais que você comprou.", linkDaEntrada(), "Entrar");
     abrirMateriaisPedidos();
@@ -585,8 +741,7 @@ export async function iniciarMinhas(loja) {
   const painelAjuda = document.querySelector("#ajuda-conta");
   ajuda.hidden = false;
   ajuda.addEventListener("click", () => {
-    painelAjuda.hidden = false;
-    ajuda.hidden = true;
+    mostrarSecao("ajuda");
     mostrarSolicitacoes(loja);
   });
   document.querySelector("#form-ajuda")?.addEventListener("submit", async (evento) => {
@@ -632,56 +787,64 @@ export async function iniciarMinhas(loja) {
     aviso(estado, resultado.mensagem || "Não foi possível registrar agora.");
   });
   const dados = await loja.perfil();
-  saudacao.textContent = dados?.nome ? `Olá, ${dados.nome}` : "Minha conta";
-  document.querySelector("#sair").hidden = false;
+  if (!dados) {
+    esconderHub();
+    vazio.hidden = false;
+    escrever(vazio, "Esta sessão não está mais ativa. Entre de novo.", linkDaEntrada(), "Entrar");
+    return;
+  }
   const gestao = administra(dados?.papel);
   if (gestao) {
     document.querySelectorAll(".so-admin").forEach((link) => link.classList.add("visivel"));
-    let resumo = resumoAdministrativo({ perfil: dados, atividades: null, pedidos: null });
-    try {
-      const [atividades, painel] = await Promise.all([loja.atividades(), loja.painel()]);
-      resumo = resumoAdministrativo({ perfil: dados, atividades, pedidos: painel.pedidos });
-    } catch {
-      resumo = resumoAdministrativo({ perfil: dados, atividades: null, pedidos: null });
-    }
-    const nivel = loja.nivelAcesso ? await loja.nivelAcesso() : { ok: false };
-    const leitura = leituraAdministrativa(nivel, dados?.papel);
-    if (leitura !== "ok") resumo = { ...resumo, indicadores: null, bloqueio: leitura };
-    mostrarAdministracao(dados, resumo);
+    mostrarAdministracao(dados);
+  } else {
+    mostrarCliente(dados);
+  }
+  preencherPerfil(dados);
+  ligarSenha(loja, dados);
+  montarNavegacao(gestao);
+
+  let atividades = [];
+  try {
+    atividades = await loja.atividades();
+  } catch {
+    atividades = [];
   }
   const pedidos = await loja.meusPedidos();
-  if (!pedidos.length) {
-    vazio.hidden = false;
-    if (gestao) {
-      vazio.textContent = "Nenhuma compra nesta conta. Os materiais da loja continuam cadastrados.";
-    } else {
-      escrever(vazio, "Você ainda não comprou materiais. Quando o pagamento for confirmado, o PDF aparece aqui.", rota("atividades/"), "Ver materiais");
-    }
-    return;
+  const biblioteca = materiaisDaBiblioteca(pedidos, atividades);
+  if (!gestao) {
+    const numeros = indicadoresCliente(pedidos);
+    const caixa = document.querySelector("#indicadores-cliente");
+    caixa.hidden = false;
+    caixa.replaceChildren(
+      indicador({ rotulo: "Materiais", valor: String(numeros.materiais), nota: "Disponíveis para download" }),
+      indicador({ rotulo: "Pedidos", valor: String(numeros.pedidos), nota: "Cada código conta uma vez" }),
+      indicador({ rotulo: "Compras confirmadas", valor: numeros.totalConfirmado, nota: "Soma dos pagamentos confirmados", dinheiro: true }),
+    );
   }
+  preencherCategorias(biblioteca);
+  pintarBiblioteca(loja, biblioteca);
+  ["#busca-biblioteca", "#filtro-categoria", "#ordem-biblioteca"].forEach((seletor) => {
+    document.querySelector(seletor)?.addEventListener("input", () => pintarBiblioteca(loja, biblioteca));
+    document.querySelector(seletor)?.addEventListener("change", () => pintarBiblioteca(loja, biblioteca));
+  });
+
   const grupos = agruparPorCodigo(pedidos).filter((pedido) => !pedido.oculto);
-  if (!grupos.length) {
-    vazio.hidden = false;
-    if (gestao) {
-      vazio.textContent = "Nenhuma compra nesta conta. Os materiais da loja continuam cadastrados.";
-    } else {
-      escrever(vazio, "Você ainda não comprou materiais. Quando o pagamento for confirmado, o PDF aparece aqui.", rota("atividades/"), "Ver materiais");
-    }
-    return;
-  }
   const pintar = () => {
     const visiveis = grupos.filter((pedido) => !pedido.oculto);
     lista.replaceChildren();
+    const vazioPedidos = document.querySelector("#conta-vazia");
     if (!visiveis.length) {
-      vazio.hidden = false;
-      if (gestao) vazio.textContent = "Nenhuma compra nesta conta. Os materiais da loja continuam cadastrados.";
-      else escrever(vazio, "Você ainda não comprou materiais. Quando o pagamento for confirmado, o PDF aparece aqui.", rota("atividades/"), "Ver materiais");
+      vazioPedidos.hidden = false;
+      if (gestao) vazioPedidos.textContent = "Nenhuma compra nesta conta.";
+      else escrever(vazioPedidos, "Você ainda não comprou materiais.", rota("atividades/"), "Explorar materiais");
       return;
     }
-    vazio.hidden = true;
+    vazioPedidos.hidden = true;
     visiveis.forEach((pedido) => lista.append(cartaoPedido(pedido, loja)));
   };
   lista.addEventListener("visibilidade-pedido", pintar);
   pintar();
+  mostrarSecao(location.hash === "#materiais" ? "biblioteca" : location.hash === "#ajuda" ? "ajuda" : (gestao ? "perfil" : "biblioteca"));
   abrirMateriaisPedidos();
 }

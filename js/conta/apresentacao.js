@@ -1,4 +1,4 @@
-import { administra, podeFinanceiro, rotuloPapel } from "./papeis.js?b=3.0.0";
+import { administra, podeFinanceiro, rotuloPapel } from "./papeis.js?b=3.1.0";
 
 export function destinoAposEntrar(perfil) {
   return administra(perfil?.papel) ? "gerenciar/" : "minha-conta/";
