@@ -84,7 +84,7 @@ function pintar() {
     visiveis.forEach((item) => {
       const card = document.createElement("article");
       card.className = "card-biblioteca";
-      card.innerHTML = `<img src="${item.capa}" alt="Capa de ${item.titulo}" /><h3>${item.titulo}</h3><p class="meta-material"><span>${item.categoria}</span><span>${item.formato}</span>${item.paginas ? `<span>${item.paginas}</span>` : ""}${item.arquivado ? "<span>Arquivado, já adquirido</span>" : ""}</p><p>Disponível para download.</p><button class="botao" type="button">Baixar PDF</button>`;
+      card.innerHTML = `<img src="${item.capa}" alt="Capa de ${item.titulo}" /><h3>${item.titulo}</h3><p class="meta-material"><span>${item.categoria}</span><span>${item.formato}</span>${item.paginas ? `<span>${item.paginas}</span>` : ""}</p><p>Disponível para download.</p><button class="botao" type="button">Baixar PDF</button>`;
       grade.append(card);
     });
   }

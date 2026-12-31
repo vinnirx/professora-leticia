@@ -954,9 +954,9 @@ export async function iniciarAdmin(loja) {
       return;
     }
     const confirmou = await pedirConfirmacao({
-      titulo: "Voltar a vender",
-      texto: `${atividade.titulo} volta ao catálogo com o preço e o PDF atuais.`,
-      confirmar: "Restaurar",
+      titulo: "Republicar atividade",
+      texto: `${atividade.titulo} volta à loja, à busca, às categorias e às novidades com o preço e o PDF atuais.`,
+      confirmar: "Republicar atividade",
       perigo: false,
     });
     if (!confirmou) return;
@@ -968,74 +968,38 @@ export async function iniciarAdmin(loja) {
     pintarAtividades();
   }
 
-  function explicacaoExclusao(atividade) {
-    if (atividade.foraDoBanco) return "Essa atividade ainda não foi publicada. Não há cadastro no banco para excluir.";
-    if (dados?.papel !== "owner") return "Só a proprietária pode excluir uma atividade.";
+  function explicacaoArquivo(atividade) {
+    if (atividade.foraDoBanco) return "Essa atividade ainda não foi publicada. Não há cadastro no banco para arquivar.";
+    if (dados?.papel !== "owner") return "Só a proprietária pode arquivar ou republicar uma atividade.";
     return "";
   }
 
-  async function apagarCadastro(atividade) {
+  async function arquivarCadastro(atividade) {
     if (!travaExclusao.entrar()) return;
     const status = document.querySelector("#atividades-status");
     try {
-      const impedimento = explicacaoExclusao(atividade);
+      const impedimento = explicacaoArquivo(atividade);
       if (impedimento) {
         await pedirConfirmacao({
-          titulo: "Esta atividade não pode ser excluída",
+          titulo: "Esta atividade não pode ser arquivada",
           texto: impedimento,
           confirmar: "Entendi",
           perigo: false,
         });
         return;
       }
-      if (!semVenda(memoria.pedidos, atividade.id)) {
-        if (atividade.arquivada_em) {
-          await pedirConfirmacao({
-            titulo: "Esta atividade não pode ser excluída",
-            texto: `${atividade.titulo} não pode ser apagada porque existem compras associadas. Ela já está fora da vitrine e os PDFs dos compradores permanecem.`,
-            confirmar: "Entendi",
-            perigo: false,
-          });
-          return;
-        }
-        const retirar = await pedirConfirmacao({
-          titulo: "Esta atividade não pode ser excluída",
-          alerta: "Retirar da loja apenas remove o material da vitrine e preserva os PDFs dos compradores.",
-          texto: `${atividade.titulo} não pode ser apagada porque existem compras associadas. Pedidos e pagamentos permanecem.`,
-          confirmar: "Retirar da loja",
-          perigo: false,
-        });
-        if (!retirar) return;
-        await executarArquivamento(atividade);
+      if (atividade.arquivada_em) {
+        aviso(status, "Esta atividade já está arquivada.");
         return;
       }
       const confirmou = await pedirConfirmacao({
-        titulo: `Excluir ${atividade.titulo}`,
-        alerta: "A exclusão é definitiva. O cadastro não volta para a loja.",
-        texto: `${atividade.titulo} será removida do catálogo. A capa e o PDF não são apagados agora.`,
-        confirmar: "Excluir definitivamente",
-        perigo: true,
+        titulo: "Arquivar atividade",
+        texto: `${atividade.titulo} sai da loja, da busca, das categorias e das novidades. PDF, capa, informações e o histórico de compras permanecem. Quem já comprou continua baixando o material.`,
+        confirmar: "Arquivar atividade",
+        perigo: false,
       });
       if (!confirmou) return;
-      const resultado = await loja.apagarAtividadeSemVenda(atividade.id);
-      if (!resultado.ok) {
-        if (/venda|cobrança|download/i.test(resultado.mensagem || "") && !atividade.arquivada_em) {
-          const retirar = await pedirConfirmacao({
-            titulo: "Esta atividade não pode ser excluída",
-            alerta: "Retirar da loja apenas remove o material da vitrine e preserva os PDFs dos compradores.",
-            texto: resultado.mensagem,
-            confirmar: "Retirar da loja",
-            perigo: false,
-          });
-          if (retirar) await executarArquivamento(atividade);
-          return;
-        }
-        aviso(status, resultado.mensagem || "A exclusão foi recusada. Nada foi alterado.");
-        return;
-      }
-      memoria.atividades = memoria.atividades.filter((item) => item.id !== atividade.id);
-      aviso(status, resultado.mensagem || "A atividade foi excluída.", true);
-      pintarAtividades();
+      await executarArquivamento(atividade);
     } finally {
       travaExclusao.sair();
     }
@@ -1099,7 +1063,7 @@ export async function iniciarAdmin(loja) {
     const visiveis = atividadesFiltradas();
     const resumoLista = document.querySelector("#atividades-resumo");
     if (resumoLista) {
-      resumoLista.textContent = "Busque, filtre e ordene. A exclusão continua pedindo confirmação.";
+      resumoLista.textContent = "Busque, filtre e ordene. Arquivar tira a atividade da loja e preserva os materiais de quem já comprou.";
     }
     const contagem = document.querySelector("#atividades-contagem");
     if (contagem) {
@@ -1110,7 +1074,9 @@ export async function iniciarAdmin(loja) {
     if (!visiveis.length) {
       const vazioDe = situacaoAtividade === "rascunhos"
         ? "Nenhum rascunho. A atividade só aparece nesta lista depois de publicada."
-        : (memoria.atividades.length ? "Nenhuma atividade com esse filtro." : "Nenhuma atividade no site ainda.");
+        : (situacaoAtividade === "arquivadas"
+          ? "Nenhuma atividade arquivada."
+          : (memoria.atividades.length ? "Nenhuma atividade com esse filtro." : "Nenhuma atividade no site ainda."));
       lista.replaceChildren(vazio(vazioDe));
       return;
     }
@@ -1140,9 +1106,15 @@ export async function iniciarAdmin(loja) {
       const acoes = document.createElement("div");
       acoes.className = "acoes-atividade";
       acoes.append(botaoAcao("Editar", () => abrirEdicao(atividade)));
-      acoes.append(menuAcoes([
-        { texto: "Excluir", aoClicar: () => apagarCadastro(atividade) },
-      ]));
+      if (atividade.arquivada_em) {
+        acoes.append(menuAcoes([
+          { texto: "Republicar atividade", aoClicar: () => reporAtividade(atividade) },
+        ]));
+      } else if (!atividade.foraDoBanco) {
+        acoes.append(menuAcoes([
+          { texto: "Arquivar atividade", aoClicar: () => arquivarCadastro(atividade) },
+        ]));
+      }
       artigo.append(miniaturaCapa(atividade), info, acoes);
       grade.append(artigo);
     });

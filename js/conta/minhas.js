@@ -535,7 +535,7 @@ function cartaoBiblioteca(material, loja) {
   artigo.append(titulo);
   const meta = document.createElement("p");
   meta.className = "meta-material";
-  [material.categoria, material.formato, material.paginas, material.tamanho, material.arquivado ? "Arquivado, já adquirido" : ""]
+  [material.categoria, material.formato, material.paginas, material.tamanho]
     .filter(Boolean)
     .forEach((texto) => {
       const seloMeta = document.createElement("span");
@@ -834,9 +834,15 @@ export async function iniciarMinhas(loja) {
 
   let atividades = [];
   try {
-    atividades = await loja.atividades();
+    atividades = typeof loja.materiaisAdquiridos === "function"
+      ? await loja.materiaisAdquiridos()
+      : await loja.atividades();
   } catch {
-    atividades = [];
+    try {
+      atividades = await loja.atividades();
+    } catch {
+      atividades = [];
+    }
   }
   const pedidos = await loja.meusPedidos();
   preencherPedidosAjuda(pedidos);

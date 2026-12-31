@@ -488,6 +488,11 @@ async function iniciar() {
     async atividades() {
       return lerCadastroAtividades();
     },
+    async materiaisAdquiridos() {
+      const { data, error } = await cliente.rpc("materiais_adquiridos");
+      if (error) throw error;
+      return data || [];
+    },
     async atividade(id) {
       const lista = await lerCadastroAtividades(id);
       return lista[0] || null;
@@ -564,9 +569,7 @@ async function iniciar() {
       return { ok: true, atividade: data };
     },
     async baixar(atividadeId) {
-      const arquivo = await api.arquivoDa(atividadeId);
-      const caminho = caminhoPdf(atividadeId, arquivo);
-      if (!caminho) throw new Error("arquivo");
+      if (!/^[a-z0-9-]{1,48}$/.test(String(atividadeId || ""))) throw new Error("arquivo");
       const atual = await sessao();
       if (!atual?.access_token || !config) throw new Error("entrar");
       let resposta = null;
