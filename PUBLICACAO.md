@@ -16,7 +16,7 @@ A publicação oficial usa GitHub Actions, após os testes obrigatórios.
 
 1. O job `testes` executa `scripts/testes-obrigatorios.mjs`. Qualquer falha impede o job `publicar`.
 2. Uma versão com `-rc.` não pode ser carimbada nem publicada como release oficial.
-3. A publicação oficial gera `buildId` no formato `versão-commit-execução`, por exemplo `3.0.0-998eb16229d3-184729183`.
+3. A publicação oficial gera `buildId` no formato `versão-commit-execução-tentativa`, por exemplo `3.0.0-998eb16229d3-184729183-1`. A tentativa do workflow entra no identificador para reexecuções do mesmo run continuarem únicas. A versão semântica permanece em `versao`.
 4. O artefato enviado ao Pages é a pasta `dist`, sem prévias, testes, scripts, `supabase`, workflows ou arquivos de exemplo.
 5. `scripts/verificar-artefato.mjs` recusa o envio se encontrar esses itens ou padrões de segredo.
 

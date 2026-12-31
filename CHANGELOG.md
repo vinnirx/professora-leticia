@@ -22,6 +22,7 @@ Publicação oficial do painel administrativo 3.0.
 - As regras administrativas de financeiro, histórico de permissões, cargos e conciliação passam a aceitar sessão autenticada AAL1, com MFA desativado.
 - A interface deixa de bloquear o Financeiro só porque a sessão está em AAL1. A autorização continua no backend, por papel e permissão financeira.
 - O GitHub Pages passa a publicar pelo workflow de GitHub Actions, depois dos testes obrigatórios.
+- O carimbo de publicação usa a tentativa do workflow para continuar único em reexecuções, e os testes deixam de herdar as variáveis do GitHub Actions.
 
 ### Preservado
 

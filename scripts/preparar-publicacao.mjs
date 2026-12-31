@@ -7,7 +7,10 @@ if (!/^\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(String(versao.versao || ""))) {
   throw new Error("versao inválida em version.json");
 }
 
-const commitInformado = String(process.env.GITHUB_SHA || process.env.PUBLICACAO_COMMIT || "").trim();
+// PUBLICACAO_* tem precedência para simulações determinísticas.
+// Em produção o workflow não define essas variáveis, então valem GITHUB_SHA,
+// GITHUB_RUN_ID e GITHUB_RUN_ATTEMPT.
+const commitInformado = String(process.env.PUBLICACAO_COMMIT || process.env.GITHUB_SHA || "").trim();
 let commit = commitInformado;
 if (!commit) {
   try {
@@ -35,11 +38,16 @@ versao.plataforma = "GitHub Pages";
 versao.publicadoEm = ambiente === "producao" ? new Date().toISOString() : null;
 
 if (ambiente === "producao") {
-  const execucao = String(process.env.GITHUB_RUN_ID || process.env.PUBLICACAO_RUN || Date.now()).trim();
+  const execucao = String(process.env.PUBLICACAO_RUN || process.env.GITHUB_RUN_ID || Date.now()).trim();
+  const tentativa = String(process.env.PUBLICACAO_ATTEMPT || process.env.GITHUB_RUN_ATTEMPT || "1").trim();
   if (!/^[0-9A-Za-z-]+$/.test(execucao)) {
     throw new Error("identificador da publicação inválido");
   }
-  versao.buildId = `${versao.versao}-${commit.slice(0, 12)}-${execucao}`;
+  if (!/^[0-9A-Za-z-]+$/.test(tentativa)) {
+    throw new Error("tentativa da publicação inválida");
+  }
+  // A tentativa entra no buildId para reexecuções do mesmo run continuarem únicas.
+  versao.buildId = `${versao.versao}-${commit.slice(0, 12)}-${execucao}-${tentativa}`;
 } else {
   versao.buildId = versao.versao;
 }
