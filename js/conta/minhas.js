@@ -1,11 +1,11 @@
-import { origemDaImagemPix } from "../imagem-pix.js?v=1&b=3.1.1";
-import { aviso, moeda, quando } from "./avisos.js?b=3.1.1";
-import { protocoloVisivel, rotuloSolicitacao } from "../suporte.js?v=1&b=3.1.1";
-import { acionarSaida } from "./saida.js?b=3.1.1";
-import { administra, rotuloPapel } from "./papeis.js?b=3.1.1";
-import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2&b=3.1.1";
-import { enderecoDeMidia, rota } from "../rotas.js?b=3.1.1";
-import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js?b=3.1.1";
+import { origemDaImagemPix } from "../imagem-pix.js?v=1&b=3.2.0";
+import { aviso, moeda, quando } from "./avisos.js?b=3.2.0";
+import { protocoloVisivel, rotuloSolicitacao } from "../suporte.js?v=1&b=3.2.0";
+import { acionarSaida } from "./saida.js?b=3.2.0";
+import { administra, rotuloPapel } from "./papeis.js?b=3.2.0";
+import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2&b=3.2.0";
+import { enderecoDeMidia, rota } from "../rotas.js?b=3.2.0";
+import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js?b=3.2.0";
 import {
   categoriasDaBiblioteca,
   filtrarBiblioteca,
@@ -16,7 +16,7 @@ import {
   podeAbrirPainel,
   rotuloStatusPedido,
   saudacaoDaConta,
-} from "./biblioteca.js?b=3.1.1";
+} from "./biblioteca.js?b=3.2.0";
 
 function contato(pedido, motivo) {
   const link = document.createElement("a");

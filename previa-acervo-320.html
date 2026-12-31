@@ -4,9 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Prévia 3.2.0 — Arquivar e Republicar</title>
-    <link rel="stylesheet" href="css/styles.css?v=129&b=3.1.1" />
-    <link rel="stylesheet" href="css/conta.css?v=22&b=3.1.1" />
-    <link rel="stylesheet" href="css/painel.css?v=40&b=3.1.1" />
+    <link rel="stylesheet" href="css/styles.css?v=129&b=3.2.0" />
+    <link rel="stylesheet" href="css/conta.css?v=22&b=3.2.0" />
+    <link rel="stylesheet" href="css/painel.css?v=40&b=3.2.0" />
+    <style>
+      body.vista-celular .painel { max-width: 390px; margin: 0 auto; }
+      body.vista-celular .cartao-atividade { grid-template-columns: 56px minmax(0, 1fr); }
+      body.vista-celular .acoes-atividade { grid-column: 1 / -1; }
+      .dialogo-previa { border: 1px solid #e4ddd2; border-radius: 16px; padding: 1.2rem; background: #fff; max-width: 36rem; }
+      .dialogo-previa[hidden] { display: none; }
+    </style>
   </head>
   <body data-pagina="admin">
     <main class="painel">
@@ -26,24 +33,50 @@
               <button class="botao botao-secundario" type="button" data-situacao="rascunhos" aria-selected="false">Rascunhos</button>
             </div>
             <div class="lista-atividades-simples" id="lista-previa"></div>
+            <div class="dialogo-previa" id="dialogo-previa" hidden>
+              <h2 id="dialogo-titulo"></h2>
+              <p id="dialogo-texto"></p>
+              <div class="acoes">
+                <button class="botao" type="button" id="dialogo-confirmar"></button>
+                <button class="botao botao-secundario" type="button" id="dialogo-cancelar">Cancelar</button>
+              </div>
+            </div>
           </section>
         </div>
       </div>
       <p><a href="previa-3-2-0-indice.html">Voltar ao índice da prévia</a></p>
     </main>
     <script>
+      const params = new URLSearchParams(location.search);
+      if (params.get("vista") === "celular") document.body.classList.add("vista-celular");
       const itens = [
-        { id: "publicada", titulo: "Situações-Problema de Adição com Apoio Visual: Resultados até 20", meta: "Matemática · R$ 9,90", capa: "img/capa-adicao.png", arquivada: false },
-        { id: "arquivada", titulo: "Infográfico: Células e Tipos de Células", meta: "Ciências · R$ 5,00", capa: "img/capa-celulas.jpg", arquivada: true },
+        { id: "adicao", titulo: "Situações-Problema de Adição com Apoio Visual: Resultados até 20", meta: "Matemática · R$ 9,90", capa: "img/capa-adicao.png", arquivada: false },
+        { id: "celulas", titulo: "Infográfico: Células e Tipos de Células", meta: "Ciências · R$ 5,00", capa: "img/capa-celulas.jpg", arquivada: true },
+        { id: "silabas", titulo: "Infográfico: Separação de Sílabas", meta: "Português · R$ 5,90", capa: "img/capa-silabas.png", arquivada: true },
       ];
-      let situacao = "publicadas";
+      let situacao = params.get("aba") === "arquivadas" || params.get("dialogo") === "republicar" ? "arquivadas" : "publicadas";
       const lista = document.querySelector("#lista-previa");
+      const dialogo = document.querySelector("#dialogo-previa");
+      function abrirDialogo(tipo) {
+        const arquivar = tipo === "arquivar";
+        document.querySelector("#dialogo-titulo").textContent = arquivar ? "Arquivar atividade" : "Republicar atividade";
+        document.querySelector("#dialogo-texto").textContent = arquivar
+          ? "Situações-Problema de Adição com Apoio Visual: Resultados até 20 sai da loja, da busca, das categorias e das novidades. PDF, capa, informações e o histórico de compras permanecem. Quem já comprou continua baixando o material."
+          : "Infográfico: Células e Tipos de Células volta à loja, à busca, às categorias e às novidades com o preço e o PDF atuais. O identificador original permanece.";
+        document.querySelector("#dialogo-confirmar").textContent = arquivar ? "Arquivar atividade" : "Republicar atividade";
+        dialogo.hidden = false;
+      }
       function pintar() {
-        const visiveis = itens.filter((item) => situacao === "arquivadas" ? item.arquivada : !item.arquivada);
+        document.querySelectorAll("[data-situacao]").forEach((botao) => {
+          const ativo = botao.dataset.situacao === situacao;
+          botao.setAttribute("aria-selected", ativo ? "true" : "false");
+          botao.className = ativo ? "botao" : "botao botao-secundario";
+        });
+        const visiveis = itens.filter((item) => situacao === "arquivadas" ? item.arquivada : situacao === "rascunhos" ? false : !item.arquivada);
         lista.replaceChildren();
         if (!visiveis.length) {
           const vazio = document.createElement("p");
-          vazio.textContent = situacao === "arquivadas" ? "Nenhuma atividade arquivada." : "Nenhuma atividade com esse filtro.";
+          vazio.textContent = situacao === "arquivadas" ? "Nenhuma atividade arquivada." : situacao === "rascunhos" ? "Nenhum rascunho. A atividade só aparece nesta lista depois de publicada." : "Nenhuma atividade com esse filtro.";
           lista.append(vazio);
           return;
         }
@@ -67,6 +100,7 @@
           botao.className = "botao botao-secundario";
           botao.type = "button";
           botao.textContent = item.arquivada ? "Republicar atividade" : "Arquivar atividade";
+          botao.addEventListener("click", () => abrirDialogo(item.arquivada ? "republicar" : "arquivar"));
           acoes.append(botao);
           artigo.append(figura, info, acoes);
           lista.append(artigo);
@@ -75,14 +109,14 @@
       document.querySelectorAll("[data-situacao]").forEach((botao) => {
         botao.addEventListener("click", () => {
           situacao = botao.dataset.situacao;
-          document.querySelectorAll("[data-situacao]").forEach((outro) => {
-            outro.setAttribute("aria-selected", outro === botao ? "true" : "false");
-            outro.className = outro === botao ? "botao" : "botao botao-secundario";
-          });
+          dialogo.hidden = true;
           pintar();
         });
       });
+      document.querySelector("#dialogo-cancelar").addEventListener("click", () => { dialogo.hidden = true; });
+      document.querySelector("#dialogo-confirmar").addEventListener("click", () => { dialogo.hidden = true; });
       pintar();
+      if (params.get("dialogo") === "arquivar" || params.get("dialogo") === "republicar") abrirDialogo(params.get("dialogo"));
     </script>
   </body>
 </html>

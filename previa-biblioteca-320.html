@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prévia 3.2.0 — biblioteca com acervo arquivado</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css?v=129&b=3.2.0" />
+    <link rel="stylesheet" href="css/conta.css?v=22&b=3.2.0" />
+    <style>
+      body.vista-celular .conta { max-width: 390px; margin: 0 auto; }
+      body.vista-celular .grade-biblioteca { grid-template-columns: 1fr; }
+    </style>
+  </head>
+  <body data-pagina="minhas">
+    <p class="aviso-previa" role="status" style="margin:0;padding:.7rem 1rem;background:#fff1ec;font-weight:800">Prévia 3.2.0 local. Capas, títulos e pedidos desta página são exemplos. Não há sessão real nem cobrança.</p>
+    <header class="cabecalho">
+      <a class="logo" href="previa-3-2-0-indice.html"><img src="img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" /></a>
+    </header>
+    <main class="conta conta-hub">
+      <p class="conta-cargo" id="previa-vista">Cliente · desktop</p>
+      <section class="conta-cabeca">
+        <div class="conta-identidade">
+          <span class="conta-avatar">C</span>
+          <div>
+            <p class="conta-cargo">Cliente</p>
+            <h1>Olá, Cliente Exemplo</h1>
+            <p>cliente.exemplo@email.invalido</p>
+          </div>
+        </div>
+      </section>
+      <nav class="conta-nav" aria-label="Áreas da conta">
+        <button type="button" aria-current="page">Minha biblioteca</button>
+        <button type="button">Meus pedidos</button>
+        <button type="button">Meu perfil</button>
+        <button type="button">Central de ajuda</button>
+      </nav>
+      <section class="conta-secao">
+        <div class="conta-secao-topo">
+          <h2>Minha biblioteca</h2>
+        </div>
+        <div class="grade-biblioteca" id="lista-biblioteca"></div>
+      </section>
+      <p><a href="previa-3-2-0-indice.html">Voltar ao índice da prévia</a></p>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const celular = params.get("vista") === "celular";
+      if (celular) document.body.classList.add("vista-celular");
+      document.querySelector("#previa-vista").textContent = celular ? "Cliente · celular" : "Cliente · desktop";
+      const indisponivel = params.get("estado") === "indisponivel";
+      const itens = indisponivel
+        ? [{ titulo: "Infográfico: Células e Tipos de Células", categoria: "Ciências", capa: "img/capa-celulas.jpg", download: false }]
+        : [
+            { titulo: "Situações-Problema de Adição com Apoio Visual: Resultados até 20", categoria: "Matemática", capa: "img/capa-adicao.png", download: true },
+            { titulo: "Infográfico: Células e Tipos de Células", categoria: "Ciências", capa: "img/capa-celulas.jpg", download: true },
+            { titulo: "Infográfico: Separação de Sílabas", categoria: "Português", capa: "img/capa-silabas.png", download: true },
+          ];
+      const grade = document.querySelector("#lista-biblioteca");
+      itens.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card-biblioteca";
+        card.innerHTML = `<img src="${item.capa}" alt="Capa de ${item.titulo}" /><h3>${item.titulo}</h3><p class="meta-material"><span>${item.categoria}</span><span>PDF</span></p><p class="aviso-conta" role="status">${item.download ? "Disponível para download." : "Download indisponível."}</p>${item.download ? '<button class="botao" type="button">Baixar PDF</button>' : ""}`;
+        grade.append(card);
+      });
+    </script>
+  </body>
+</html>

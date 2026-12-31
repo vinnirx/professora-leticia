@@ -3,8 +3,8 @@
 O versionamento segue Semantic Versioning (`MAJOR.MINOR.PATCH`).
 A fonte única da versão em execução é `version.json`.
 
-A versão oficial publicada passa a ser `3.1.1`. A tag correspondente é `v3.1.1`.
-A baseline de rollback da produção é a `3.1.0`, tag `v3.1.0`, commit `ef2436bc8fe8727c5e66baff99d6010f81bab82b`.
+A versão oficial publicada continua `3.1.1`. A tag correspondente é `v3.1.1`.
+A candidata local passa a ser `3.2.0`. A baseline de rollback da produção é a `3.1.1`, tag `v3.1.1`, commit `14db668f3598500afb7063fdc2c333b0efe7b5e1`.
 
 ## Candidata local 3.2.0 — preservação do acervo
 
@@ -24,11 +24,17 @@ Ainda não publicada. Preparada na branch `feature/3.2.0-preservacao-acervo` a p
 - Fundo creme, Central de Ajuda, formulários, versão única no rodapé e prazo de 7 dias da 3.1.1.
 - Painel administrativo 3.0, autenticação, Pix, webhook e RLS da vitrine.
 
+### Recuperação preparada
+
+- Capas locais de `adicao`, `silabas`, `celulas` e `resolver-problemas` conferidas e vinculadas aos cadastros originais.
+- Essas quatro atividades permanecem arquivadas.
+- `adicao-50` permanece sem cadastro, fora de venda, com PDF e capa local preservados.
+- Os PDFs existentes não serão reenviados.
+
 ### Pendências
 
 - A migration `supabase/migracao-preservar-acervo.sql` não foi aplicada em produção.
-- As capas antigas estão vazias no cadastro e ausentes do bucket público `capas`.
-- O cadastro `adicao-50` não está mais na tabela `atividades`; o PDF permanece no Storage.
+- As capas ainda não foram enviadas ao Storage.
 - A 3.2.0 não será publicada sem nova autorização.
 
 ## 3.1.1 — 2026-12-31

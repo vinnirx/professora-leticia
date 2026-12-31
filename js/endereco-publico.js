@@ -1,4 +1,4 @@
-import { emSecao } from "./rotas.js?b=3.1.1";
+import { emSecao } from "./rotas.js?b=3.2.0";
 
 const OFICIAL = "https://inclusaonocotidiano.com.br/recuperar-senha/";
 const ANTIGO = "https://vinnirx.github.io/professora-leticia/recuperar-senha/";
