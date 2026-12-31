@@ -66,6 +66,6 @@ assert.equal(destinoInterno(pedidoDeEntrada({ papel: "cliente" }, DESTINO_MATERI
 assert.match(conta, /location\.hash !== "#materiais"/);
 assert.match(conta, /depois=\$\{encodeURIComponent\("minha-conta\/#materiais"\)\}/);
 assert.match(paginaConta, /id="materiais"/);
-assert.match(paginaConta, /conta\.js\?v=78/);
+assert.match(paginaConta, /conta\.js\?v=79(?:&b=[^"&]+)?/);
 
 console.log("ok compra confirmada");

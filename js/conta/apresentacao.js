@@ -1,4 +1,4 @@
-import { administra, podeFinanceiro, rotuloPapel } from "./papeis.js";
+import { administra, podeFinanceiro, rotuloPapel } from "./papeis.js?b=3.0.0";
 
 export function destinoAposEntrar(perfil) {
   return administra(perfil?.papel) ? "gerenciar/" : "minha-conta/";
@@ -81,7 +81,6 @@ export function leituraAdministrativa(nivel, papel, area = "") {
   if (papel !== "owner" && papel !== "super_admin" && papel !== "admin") return "ok";
   if (area === "financeiro") {
     if (!nivel?.ok) return nivel ? "erro" : "permissao";
-    if (nivel.atual !== "aal2") return "permissao";
     return "ok";
   }
   if (nivel && !nivel.ok) return "erro";

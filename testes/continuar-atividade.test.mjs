@@ -7,17 +7,17 @@ const admin = readFileSync(new URL("../js/conta/admin.js", import.meta.url), "ut
 const conta = readFileSync(new URL("../js/conta.js", import.meta.url), "utf8");
 const painel = readFileSync(new URL("../css/painel.css", import.meta.url), "utf8");
 
-assert.match(cadastro, /import \{ aviso \} from "\.\/avisos\.js";/);
+assert.match(cadastro, /import \{ aviso \} from "\.\/avisos\.js(?:\?[^"]*)?";/);
 assert.match(cadastro, /Escreva uma descrição breve, com pelo menos 10 letras\./);
 assert.match(cadastro, /mostrarErroEtapa\(formulario, estado, erro\)/);
 assert.doesNotMatch(cadastro, /aviso\(estado, erro\)/);
 assert.match(cadastro, /aria-invalid/);
 assert.match(html, /<p class="aviso-conta" id="nova-status" role="status"><\/p>\s*<div class="etapas-acoes">/);
 assert.match(html, /id="etapa-seguir" type="button"/);
-assert.match(html, /conta\.js\?v=78/);
-assert.match(html, /painel\.css\?v=29/);
+assert.match(html, /conta\.js\?v=83/);
+assert.match(html, /painel\.css\?v=40/);
 assert.match(admin, /cadastro\.js\?v=11/);
-assert.match(conta, /admin\.js\?v=45/);
+assert.match(conta, /admin\.js\?v=50/);
 assert.doesNotMatch(html, /Mostrar em Materiais em destaque/);
 assert.match(cadastro, /Será publicada ao confirmar/);
 assert.doesNotMatch(cadastro, /entrou só com a senha/);

@@ -1,5 +1,5 @@
-import { definirFiltro, filtroAtual, mostrarCatalogo } from "./catalogo.js?v=10";
-import { temasPorArea } from "./temas.js?v=2";
+import { definirFiltro, filtroAtual, mostrarCatalogo } from "./catalogo.js?v=10&b=3.0.0";
+import { temasPorArea } from "./temas.js?v=2&b=3.0.0";
 
 const LARGURA_ACORDEAO = "(max-width: 720px)";
 

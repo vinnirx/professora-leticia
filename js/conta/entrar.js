@@ -1,9 +1,9 @@
-import { aviso, faltaBanco } from "./avisos.js";
-import { pedidoDeEntrada } from "./apresentacao.js?v=2";
-import { MENSAGEM_CONFIRMACAO } from "../endereco-publico.js";
-import { codigoNumerico } from "./codigo.js";
-import { administra } from "./papeis.js";
-import { rota } from "../rotas.js";
+import { aviso, faltaBanco } from "./avisos.js?b=3.0.0";
+import { pedidoDeEntrada } from "./apresentacao.js?v=2&b=3.0.0";
+import { MENSAGEM_CONFIRMACAO } from "../endereco-publico.js?b=3.0.0";
+import { codigoNumerico } from "./codigo.js?b=3.0.0";
+import { administra } from "./papeis.js?b=3.0.0";
+import { rota } from "../rotas.js?b=3.0.0";
 
 function comPrazo(promessa, milissegundos = 20000) {
   return new Promise((resolve, reject) => {

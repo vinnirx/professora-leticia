@@ -23,7 +23,7 @@ assert.match(painel, /id="cadastro-atividade" hidden/);
 assert.match(painel, /class="filtros-painel"/);
 assert.equal(admin.includes('document.querySelector("#abrir-cadastro")?.click()'), false);
 assert.match(admin, /mostrar-lista-atividades/);
-assert.match(admin, /Voltar à visão geral/);
+assert.doesNotMatch(admin, /Voltar à visão geral/);
 assert.match(readFileSync(new URL("../js/loja.js", import.meta.url), "utf8"), /cobrancaAutomatica: false/);
 
 const migracao = readFileSync(new URL("../supabase/migracao-atendimento.sql", import.meta.url), "utf8");

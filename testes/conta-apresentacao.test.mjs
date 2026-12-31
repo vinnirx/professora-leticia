@@ -75,8 +75,10 @@ const tela = readFileSync(new URL("../js/conta/minhas.js", import.meta.url), "ut
 const entrada = readFileSync(new URL("../js/conta/entrar.js", import.meta.url), "utf8");
 assert.equal(leituraAdministrativa({ ok: true, atual: "aal2" }, "owner"), "ok");
 assert.equal(leituraAdministrativa({ ok: true, atual: "aal1" }, "owner"), "ok");
-assert.equal(leituraAdministrativa({ ok: true, atual: "aal1" }, "owner", "financeiro"), "permissao");
+assert.equal(leituraAdministrativa({ ok: true, atual: "aal1" }, "owner", "financeiro"), "ok");
 assert.equal(leituraAdministrativa({ ok: true, atual: "aal2" }, "owner", "financeiro"), "ok");
+assert.equal(leituraAdministrativa({ ok: false }, "owner", "financeiro"), "erro");
+assert.equal(leituraAdministrativa(null, "owner", "financeiro"), "permissao");
 assert.equal(leituraAdministrativa({ ok: false }, "admin"), "erro");
 assert.equal(leituraAdministrativa(null, "cliente"), "ok");
 assert.equal(leituraAdministrativa({ ok: true, atual: "aal1" }, "cliente"), "ok");
@@ -96,7 +98,9 @@ assert.match(readFileSync(new URL("../css/conta.css", import.meta.url), "utf8"),
 const painelHtml = readFileSync(new URL("../gerenciar/index.html", import.meta.url), "utf8");
 assert.match(painelHtml, /data-secao="financeiro" hidden/);
 const visaoHtml = painelHtml.slice(painelHtml.indexOf('data-painel="visao"'), painelHtml.indexOf('data-painel="atividades"'));
-assert.equal(visaoHtml.includes("Atividades mais vendidas"), false);
+assert.match(visaoHtml, /id="grafico-mais-vendidas"/);
+assert.match(visaoHtml, /Atividades mais vendidas/);
+assert.match(visaoHtml, /grafico-mais-vendidas" hidden/);
 assert.equal(visaoHtml.includes("Saiba mais"), false);
 assert.match(painelHtml, /id="tabela-financeiro"/);
 const cancelado = tela.slice(tela.indexOf('pedido.status === "estornado" || pedido.status === "cancelado"'), tela.indexOf('pedido.status !== "pago"'));

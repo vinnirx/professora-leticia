@@ -1,13 +1,13 @@
-import { caminhoPdf } from "./arquivo-seguro.js";
-import { nomeCapa, urlComVersao, validarCapa } from "./capa-loja.js";
-import { administra, perfilDaSessao } from "./conta/papeis.js";
-import { mensagemFator, resultadoDaConfirmacao } from "./conta/mfa.js";
-import { acionarSaida } from "./conta/saida.js";
-import { mensagemOtp, codigoNumerico, pedidoDeConfirmacao } from "./conta/codigo.js?v=2";
-import { pedidoRepetido } from "./tentativa-compra.js";
-import { enderecoDeConfirmacao, enderecoDeRecuperacao } from "./endereco-publico.js";
-import { destinoInterno, rota } from "./rotas.js?v=3";
-import { executarRestauracao, executarSubstituicao, PDF_AINDA_NAO_INSTALADO, pdfAnteriorDisponivel } from "./pdf-troca.js";
+import { caminhoPdf } from "./arquivo-seguro.js?b=3.0.0";
+import { nomeCapa, urlComVersao, validarCapa } from "./capa-loja.js?b=3.0.0";
+import { administra, perfilDaSessao } from "./conta/papeis.js?b=3.0.0";
+import { mensagemFator, resultadoDaConfirmacao } from "./conta/mfa.js?b=3.0.0";
+import { acionarSaida } from "./conta/saida.js?b=3.0.0";
+import { mensagemOtp, codigoNumerico, pedidoDeConfirmacao } from "./conta/codigo.js?v=2&b=3.0.0";
+import { pedidoRepetido } from "./tentativa-compra.js?b=3.0.0";
+import { enderecoDeConfirmacao, enderecoDeRecuperacao } from "./endereco-publico.js?b=3.0.0";
+import { destinoInterno, rota } from "./rotas.js?v=3&b=3.0.0";
+import { executarRestauracao, executarSubstituicao, PDF_AINDA_NAO_INSTALADO, pdfAnteriorDisponivel } from "./pdf-troca.js?b=3.0.0";
 
 function destinoSeguro(valor) {
   return destinoInterno(valor);
@@ -1005,9 +1005,10 @@ async function iniciar() {
       const anterior = pdfs.find((item) => item.name === nomeAnteriorArquivo);
       const preferido = pdfs.find((item) => item.name === nomePreferido);
       const pdf = preferido || pdfs.find((item) => !/-anterior-\d+\.pdf$/i.test(item.name || "") && !/^versao-\d+\.pdf$/i.test(item.name || ""));
+      const tamanho = Number(pdf?.metadata?.size);
       return {
         ok: true,
-        pdf: pdf ? { nome: pdf.name, atualizado: pdf.updated_at || pdf.created_at || "" } : null,
+        pdf: pdf ? { nome: pdf.name, atualizado: pdf.updated_at || pdf.created_at || "", tamanho: Number.isFinite(tamanho) ? tamanho : null } : null,
         anterior: anterior?.name || "",
       };
     },

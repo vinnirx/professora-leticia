@@ -1,5 +1,5 @@
-import { quando } from "./avisos.js";
-import { aguardaResposta, protocoloVisivel, rotuloAssunto, rotuloSolicitacao } from "../suporte.js?v=1";
+import { quando } from "./avisos.js?b=3.0.0";
+import { aguardaResposta, protocoloVisivel, rotuloAssunto, rotuloSolicitacao } from "../suporte.js?v=1&b=3.0.0";
 
 export function mensagensEmOrdem(item) {
   return [...(item?.mensagens || [])].sort((a, b) => String(a?.criado_em || "").localeCompare(String(b?.criado_em || "")));
@@ -32,6 +32,7 @@ export function resumoDoChamado(item, valor) {
     situacao: rotuloSolicitacao(item?.status),
     tipo: tipoDaSituacao(item?.status),
     data: dataLegivel(item?.criado_em),
+    atualizado: dataLegivel(ultima?.criado_em || item?.criado_em),
     nome: String(item?.nome || "").trim(),
     email: String(item?.email || "").trim(),
     protocolo: protocoloVisivel(item),
@@ -96,6 +97,8 @@ export function criarCartaoSuporte(item, opcoes = {}) {
     ...campo("E-mail", resumo.email),
     ...campo("Protocolo", resumo.protocolo),
     ...campo("Pedido", resumo.pedido || "Não vinculado", !resumo.pedido),
+    ...campo("Abertura", resumo.data),
+    ...campo("Última atualização", resumo.atualizado || "Não disponível", !resumo.atualizado),
     ...campo("Valor", resumo.valor),
   );
 
@@ -139,8 +142,9 @@ export function preencherHistorico(destino, item) {
   }
   mensagens.forEach((mensagem) => {
     const bloco = document.createElement("article");
-    bloco.className = "mensagem-suporte";
-    const meta = [autorDaMensagem(mensagem, item), dataLegivel(mensagem.criado_em)].filter(Boolean).join(" · ");
+    const autor = autorDaMensagem(mensagem, item);
+    bloco.className = autor === "Equipe" ? "mensagem-suporte mensagem-equipe" : "mensagem-suporte mensagem-cliente";
+    const meta = [autor, dataLegivel(mensagem.criado_em)].filter(Boolean).join(" · ");
     if (meta) {
       const cabeca = document.createElement("p");
       cabeca.className = "mensagem-suporte-meta";

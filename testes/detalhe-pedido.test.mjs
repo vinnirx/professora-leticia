@@ -103,12 +103,12 @@ assert.equal(administra("admin"), true);
 assert.match(admin, /abrirDetalhePedido\(grupo/);
 assert.match(admin, /financeiro/);
 assert.doesNotMatch(admin.slice(admin.indexOf("function mostrarPedido"), admin.indexOf("function intervalosFinanceiro")), /confirmar_pix|\.update\(|\.insert\(|service_role/);
-assert.match(painel, /Consulte os pedidos, acompanhe os pagamentos e verifique a liberação dos materiais após a confirmação automática\./);
+assert.match(painel, /O Pix automático está liberado em produção\./);
 assert.doesNotMatch(painel, /Confirmar o Pix libera/);
 assert.doesNotMatch(painel, /Confirmar Pix/);
-assert.match(painel, /painel\.css\?v=29/);
-assert.match(painel, /conta\.js\?v=78/);
-assert.match(conta, /admin\.js\?v=45/);
+assert.match(painel, /painel\.css\?v=40/);
+assert.match(painel, /conta\.js\?v=83/);
+assert.match(conta, /admin\.js\?v=50/);
 assert.match(admin, /detalhe-pedido\.js\?v=1/);
 
 console.log("ok detalhe do pedido");

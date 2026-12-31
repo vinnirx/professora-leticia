@@ -2433,6 +2433,34 @@ a[data-conta]::before {
 }
 
 
+.versao-sistema {
+  margin: 0.45rem 0 0;
+  color: #5c6e7e;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.versao-acesso {
+  width: min(1120px, calc(100% - clamp(1.5rem, 5vw, 3rem)));
+  margin: 0.8rem auto 0;
+  text-align: center;
+}
+
+.aviso-atualizacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  background: #f8eeeb;
+  color: #7a4036;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: center;
+}
+
 /* Toque no celular: só muda a tonalidade, sem crescer nem sair do lugar. */
 @media (hover: none) and (pointer: coarse) {
   .botao:not(.botao-secundario):not(:disabled):active,

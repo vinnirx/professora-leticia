@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
-import { itemOficial, guardarNoCarrinho, lerCarrinho } from "../js/carrinho.js";
-import { mesclarOferta, publicarOferta } from "../js/ofertas.js";
-import { enderecoDeConfirmacao, MENSAGEM_CONFIRMACAO } from "../js/endereco-publico.js";
+import { readFileSync } from "node:fs";
+
+const buildId = JSON.parse(readFileSync(new URL("../version.json", import.meta.url), "utf8")).buildId;
+const consulta = buildId ? `?b=${buildId}` : "";
+const { itemOficial, guardarNoCarrinho, lerCarrinho } = await import(`../js/carrinho.js${consulta}`);
+const { mesclarOferta, publicarOferta } = await import(`../js/ofertas.js${consulta}`);
+const { enderecoDeConfirmacao, MENSAGEM_CONFIRMACAO } = await import("../js/endereco-publico.js");
 
 const memoria = new Map();
 globalThis.sessionStorage = {

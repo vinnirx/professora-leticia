@@ -18,7 +18,9 @@ const exclusao = corpo.indexOf("apagarAtividadeSemVenda");
 const remove = corpo.indexOf("memoria.atividades = memoria.atividades.filter");
 assert.ok(exclusao < recusa);
 assert.ok(recusa < remove);
-assert.match(admin, /botaoAcao\("Excluir"/);
+assert.match(admin, /texto: "Excluir"/);
+assert.match(admin, /aoClicar: \(\) => apagarCadastro\(atividade\)/);
+assert.match(admin, /menuAcoes/);
 assert.match(admin, /saiu da vitrine/);
 
 console.log("ok exclusao atividade");

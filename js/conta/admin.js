@@ -1,38 +1,54 @@
-import { formatarTamanho, validarPdf } from "../pdf-troca.js";
-import { criarTrava } from "../trava.js";
-import { abrirEdicao, prepararCadastro } from "./cadastro.js?v=11";
-import { prepararEquipe } from "./equipe.js?v=2";
-import { aviso, moeda, quando } from "./avisos.js";
-import { administra, podeFinanceiro, rotuloPapel } from "./papeis.js";
-import { agruparPedidos, resumirVendas } from "./grupos-pedido.js";
-import { chamadosPendentes, indicadoresDaVisao, pedidosRecentes } from "./visao.js?v=1";
-import { fecharCaixa, linhaExportada, origemFinanceira } from "./caixa.js";
-import { celulaCsv } from "./csv.js";
-import { avisoListaContas } from "./mfa.js?v=10";
-import { leituraAdministrativa, textoDaLista, textoDasContas } from "./apresentacao.js?v=6";
-import { acionarSaida } from "./saida.js";
-import { enderecoDeMidia, paginaAtividade, rota } from "../rotas.js";
-import { podeVoltarALoja, semVenda } from "../vitrine.js";
-import { abrirDetalhePedido } from "./detalhe-pedido.js?v=1";
-import { criarCartaoSuporte, preencherHistorico } from "./cartao-suporte.js?v=1";
-import { aguardaResposta, protocoloVisivel, rotuloAssunto } from "../suporte.js?v=1";
+import { formatarTamanho, validarPdf } from "../pdf-troca.js?b=3.0.0";
+import { criarTrava } from "../trava.js?b=3.0.0";
+import { abrirEdicao, prepararCadastro } from "./cadastro.js?v=11&b=3.0.0";
+import { prepararEquipe } from "./equipe.js?v=3&b=3.0.0";
+import { aviso, moeda, quando } from "./avisos.js?b=3.0.0";
+import { administra, podeFinanceiro, rotuloPapel } from "./papeis.js?b=3.0.0";
+import { agruparPedidos, resumirVendas } from "./grupos-pedido.js?b=3.0.0";
+import { chamadosPendentes, indicadoresDaVisao, indicadoresGerenciais, intervaloDoPeriodo, pedidosDoPeriodo, pedidosRecentes, seriePorDia } from "./visao.js?v=2&b=3.0.0";
+import { fecharCaixa, linhaExportada, origemFinanceira } from "./caixa.js?b=3.0.0";
+import { celulaCsv } from "./csv.js?b=3.0.0";
+import { avisoListaContas } from "./mfa.js?v=10&b=3.0.0";
+import { leituraAdministrativa, textoDaLista, textoDasContas } from "./apresentacao.js?v=6&b=3.0.0";
+import { acionarSaida } from "./saida.js?b=3.0.0";
+import { enderecoDeMidia, paginaAtividade, rota } from "../rotas.js?b=3.0.0";
+import { podeVoltarALoja, semVenda } from "../vitrine.js?b=3.0.0";
+import { abrirDetalhePedido } from "./detalhe-pedido.js?v=1&b=3.0.0";
+import { criarCartaoSuporte, preencherHistorico } from "./cartao-suporte.js?v=2&b=3.0.0";
+import { aguardaResposta, protocoloVisivel, rotuloAssunto } from "../suporte.js?v=1&b=3.0.0";
 
 const travaPdf = criarTrava();
 const travaExclusao = criarTrava();
 
-const SECOES = ["visao", "atividades", "arquivos", "pedidos", "clientes", "suporte", "equipe"];
+const SECOES = ["visao", "atividades", "arquivos", "pedidos", "financeiro", "clientes", "relatorios", "suporte", "equipe", "configuracoes"];
 
 function rotuloStatus(status) {
   if (status === "pago") return ["Pago", "ok"];
-  if (status === "estornado") return ["Estornado", "problema"];
-  if (status === "cancelado") return ["Cancelado", "neutro"];
+  if (status === "estornado") return ["Estornado", "estorno"];
+  if (status === "cancelado") return ["Cancelado", "cancelado"];
   return ["Aguardando", "espera"];
 }
 
 function secaoAtual() {
   const nome = location.hash.replace("#", "");
-  return SECOES.includes(nome) ? nome : "visao";
+  if (!SECOES.includes(nome)) return "visao";
+  const botao = document.querySelector(`[data-secao="${nome}"]`);
+  if (botao?.hidden) return "visao";
+  return nome;
 }
+
+const ROTULOS_SECAO = {
+  visao: "Visão geral",
+  atividades: "Atividades",
+  arquivos: "Arquivos PDF",
+  pedidos: "Pedidos",
+  financeiro: "Financeiro",
+  clientes: "Clientes",
+  relatorios: "Relatórios",
+  suporte: "Suporte",
+  equipe: "Equipe e permissões",
+  configuracoes: "Configurações",
+};
 
 function mostrarSecao(nome) {
   document.querySelectorAll("[data-painel]").forEach((secao) => {
@@ -41,6 +57,14 @@ function mostrarSecao(nome) {
   document.querySelectorAll("[data-secao]").forEach((botao) => {
     if (botao.dataset.secao === nome) botao.setAttribute("aria-current", "page");
     else botao.removeAttribute("aria-current");
+  });
+  const topo = document.querySelector("#topbar-secao");
+  if (topo) topo.textContent = ROTULOS_SECAO[nome] || "Visão geral";
+  document.body.classList.remove("menu-aberto");
+  document.querySelector("#abrir-menu")?.setAttribute("aria-expanded", "false");
+  document.querySelector(`.menu-painel [data-secao="${nome}"]`)?.scrollIntoView({
+    inline: "nearest",
+    block: "nearest",
   });
 }
 
@@ -163,6 +187,7 @@ function pessoa(nome, email) {
     const linha = document.createElement("span");
     linha.className = "email-quebra";
     linha.textContent = email;
+    linha.title = email;
     caixa.append(linha);
   }
   return caixa;
@@ -237,30 +262,63 @@ function marca(caminhos) {
   return svg;
 }
 
+const ICONES_INDICADOR = {
+  "Receita bruta": ["M4 18.5V5.5M4 18.5h16", "m7 14 3.2-4 3 2.2 4.3-6"],
+  "Receita líquida": ["M12 4.5v15", "M8.2 8.2c.6-1.4 2-2.2 3.8-2.2 2.2 0 3.8 1.2 3.8 3 0 4-7.6 2.2-7.6 6.2 0 1.8 1.7 3 3.9 3 1.8 0 3.2-.8 3.8-2.2"],
+  "Valores recebidos": ["M4.5 8.5h15v9h-15z", "M8 8.5V7a4 4 0 0 1 8 0v1.5"],
+  "Pedidos pagos": ["M5 12.5 9.2 16.5 19 7.5"],
+  "Aguardando pagamento": ["M12 7v5.2l3.2 2", "M12 20.2a8.2 8.2 0 1 0 0-16.4 8.2 8.2 0 0 0 0 16.4"],
+  "Ticket médio": ["M5 7.5h14v9H5z", "M8 12h8"],
+  "Pedidos cancelados": ["M7 7l10 10M17 7 7 17"],
+  "Pedidos estornados": ["M8 8.5 5.5 12 8 15.5", "M5.5 12H16a3.5 3.5 0 1 0 0-7"],
+  "Clientes cadastrados": ["M9 8.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2", "M4.2 18.8c.5-2.5 2.4-3.9 4.8-3.9s4.3 1.4 4.8 3.9"],
+  "Atividades publicadas": ["M7 3.5h7.5L18 7v13.5H7Z", "M14.5 3.5V7H18"],
+  "Chamados pendentes": ["M5 6.5h14v8.2H8.2L5 17.8V6.5Z"],
+  "Chamados abertos": ["M5 6.5h14v8.2H8.2L5 17.8V6.5Z"],
+  "Em atendimento": ["M12 7v5.2l3.2 2", "M12 20.2a8.2 8.2 0 1 0 0-16.4 8.2 8.2 0 0 0 0 16.4"],
+  "Resolvidos": ["M5 12.5 9.2 16.5 19 7.5"],
+  "Atividades vendidas": ["M6.5 8h11l-.8 11.5H7.3L6.5 8Z", "M9 8V6.2a3 3 0 0 1 6 0V8"],
+  "Taxas Asaas": ["M6 8h12M6 12h12M6 16h8"],
+  "Estornos": ["M8 8.5 5.5 12 8 15.5", "M5.5 12H16a3.5 3.5 0 1 0 0-7"],
+  "Materiais pagos": ["M7 3.5h7l4 4V20.5H7Z", "M14 3.5V7.5h4"],
+  "Novos clientes": ["M12 5v14M5 12h14"],
+};
+
 function indicador(rotulo, valor, nota, caminhos) {
   const artigo = document.createElement("article");
   artigo.className = "indicador";
-  if (caminhos) {
-    const icone = marca(caminhos);
-    icone.classList.add("indicador-marca");
-    artigo.append(icone);
-  }
+  const icone = marca(caminhos || ICONES_INDICADOR[rotulo] || ["M5 12h14"]);
+  icone.classList.add("indicador-marca");
+  artigo.append(icone);
   const nome = document.createElement("span");
   nome.textContent = rotulo;
   const forte = document.createElement("strong");
   forte.textContent = valor;
   if (valor === "Não disponível" || valor === "Restrito") forte.classList.add("valor-ausente");
   artigo.append(nome, forte);
+  const info = document.createElement("span");
+  info.className = "indicador-info";
   if (nota) {
-    const info = document.createElement("span");
-    info.className = "indicador-info";
     info.tabIndex = 0;
     info.title = nota;
     info.setAttribute("aria-label", nota);
     info.textContent = "Saiba mais";
-    artigo.append(info);
+  } else {
+    info.classList.add("indicador-info-vazio");
+    info.setAttribute("aria-hidden", "true");
+    info.textContent = "Saiba mais";
   }
+  artigo.append(info);
   return artigo;
+}
+
+function quantidadeTexto(valor, singular, plural) {
+  return `${valor} ${valor === 1 ? singular : plural}`;
+}
+
+function dataBrasileira(iso) {
+  const partes = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : iso;
 }
 
 function indisponivel() {
@@ -363,34 +421,6 @@ export async function iniciarAdmin(loja) {
       else location.hash = botao.dataset.secao;
     });
   });
-  document.querySelectorAll("[data-painel]").forEach((secao) => {
-    if (secao.dataset.painel === "visao" || secao.querySelector(".voltar-visao")) return;
-    const botao = document.createElement("button");
-    botao.type = "button";
-    botao.className = "botao botao-secundario voltar-visao";
-    botao.textContent = "Voltar à visão geral";
-    botao.addEventListener("click", () => {
-      location.hash = "visao";
-    });
-    const cabeca = secao.querySelector(".secao-cabeca");
-    const grupo = cabeca?.querySelector(".acoes-cabeca");
-    if (grupo) grupo.append(botao);
-    else if (cabeca) cabeca.append(botao);
-    else secao.prepend(botao);
-  });
-  ["#cadastro-atividade .secao-cabeca", "#ficha-edicao .secao-cabeca"].forEach((seletor) => {
-    const cabeca = document.querySelector(seletor);
-    if (!cabeca || cabeca.querySelector(".voltar-visao")) return;
-    const botao = document.createElement("button");
-    botao.type = "button";
-    botao.className = "botao botao-secundario voltar-visao";
-    botao.textContent = "Voltar à visão geral";
-    botao.addEventListener("click", () => {
-      document.dispatchEvent(new CustomEvent("mostrar-lista-atividades"));
-      location.hash = "visao";
-    });
-    cabeca.append(botao);
-  });
   const aplicarSecao = () => mostrarSecao(secaoAtual());
   window.addEventListener("hashchange", aplicarSecao);
   aplicarSecao();
@@ -408,6 +438,8 @@ export async function iniciarAdmin(loja) {
   });
   let painel;
   let atividades = [];
+  status.classList.add("aviso-carregando");
+  aviso(status, "Carregando o painel.");
   try {
     [painel, atividades] = await Promise.all([loja.painel(), loja.atividades()]);
   } catch {
@@ -450,6 +482,9 @@ export async function iniciarAdmin(loja) {
     paginaClientes: 0,
     atividades: [...porId.values()].sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR")),
     periodo: "dia",
+    periodoVisao: "30",
+    periodoRelatorio: "30",
+    periodoFinanceiro: "tudo",
   };
   let chamadosDaVisao = null;
 
@@ -475,13 +510,15 @@ export async function iniciarAdmin(loja) {
   const categorias = [...new Set(memoria.atividades.map(categoriaDe).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const filtroArea = document.querySelector("#filtro-area-lista");
   const filtroCategoria = document.querySelector("#filtro-categoria-lista");
-  if (filtroArea && filtroCategoria) {
+  if (filtroArea) {
     areas.forEach((nome) => {
       const opcao = document.createElement("option");
       opcao.value = nome;
       opcao.textContent = nome;
       filtroArea.append(opcao);
     });
+  }
+  if (filtroCategoria) {
     categorias.forEach((nome) => {
       const opcao = document.createElement("option");
       opcao.value = nome;
@@ -522,6 +559,196 @@ export async function iniciarAdmin(loja) {
     return botao;
   }
 
+
+  function pintarGraficoSituacao(pedidos) {
+    const caixa = document.querySelector("#grafico-situacao");
+    const barras = document.querySelector("#grafico-situacao-barras");
+    if (!caixa || !barras) return;
+    const resumo = resumirVendas(pedidos);
+    const itens = [
+      ["Pagos", resumo.pedidosPagos, "#85A567"],
+      ["Aguardando", resumo.aguardando, "#E3BB64"],
+      ["Cancelados ou estornados", resumo.encerrados, "#789CB8"],
+    ];
+    const total = itens.reduce((soma, item) => soma + item[1], 0);
+    if (!total) {
+      barras.replaceChildren(vazio("Nenhum pedido para mostrar.", "O gráfico usa somente os pedidos já carregados."));
+      caixa.hidden = false;
+      return;
+    }
+    const caixaRosca = document.createElement("div");
+    caixaRosca.className = "grafico-rosca";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 42 42");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Distribuição dos pedidos");
+    const fundo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    fundo.setAttribute("cx", "21");
+    fundo.setAttribute("cy", "21");
+    fundo.setAttribute("r", "15.5");
+    fundo.setAttribute("fill", "none");
+    fundo.setAttribute("stroke", "#EEF2F5");
+    fundo.setAttribute("stroke-width", "6");
+    svg.append(fundo);
+    let acumulado = 0;
+    itens.forEach(([rotulo, quantidade, cor]) => {
+      if (!quantidade) return;
+      const fatia = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      const percentual = (quantidade / total) * 100;
+      fatia.setAttribute("cx", "21");
+      fatia.setAttribute("cy", "21");
+      fatia.setAttribute("r", "15.5");
+      fatia.setAttribute("fill", "none");
+      fatia.setAttribute("stroke", cor);
+      fatia.setAttribute("stroke-width", "6");
+      fatia.setAttribute("stroke-dasharray", `${percentual} ${100 - percentual}`);
+      fatia.setAttribute("stroke-dashoffset", String(25 - acumulado));
+      fatia.setAttribute("aria-label", `${rotulo}: ${quantidade}`);
+      svg.append(fatia);
+      acumulado += percentual;
+    });
+    const legenda = document.createElement("ul");
+    legenda.className = "grafico-legenda";
+    itens.forEach(([rotulo, quantidade, cor]) => {
+      const item = document.createElement("li");
+      item.innerHTML = `<span><i class="grafico-ponto" style="background:${cor}"></i>${rotulo}</span><strong>${quantidade}</strong>`;
+      legenda.append(item);
+    });
+    caixaRosca.append(svg, legenda);
+    barras.replaceChildren(caixaRosca);
+    caixa.hidden = false;
+  }
+
+  function periodoAtual(prefixo, modoPadrao) {
+    const personalizado = document.querySelector(`#${prefixo}-inicio`)?.value || document.querySelector(`#${prefixo}-fim`)?.value;
+    const modo = personalizado ? "personalizado" : (memoria[modoPadrao] || "30");
+    return intervaloDoPeriodo(
+      modo,
+      new Date(),
+      document.querySelector(`#${prefixo}-inicio`)?.value || "",
+      document.querySelector(`#${prefixo}-fim`)?.value || "",
+    );
+  }
+
+
+  function graficoLinha(destino, linhas, formatar, unidade) {
+    if (!destino) return;
+    if (!linhas.length) {
+      destino.replaceChildren(vazio("Não há dados neste período."));
+      return;
+    }
+    const largura = 360;
+    const altura = 168;
+    const esquerda = 46;
+    const direita = 12;
+    const topo = 12;
+    const base = 30;
+    const maior = Math.max(...linhas.map((item) => Number(item[1]) || 0), 1);
+    const meio = maior / 2;
+    const areaL = largura - esquerda - direita;
+    const areaA = altura - topo - base;
+    const ponto = (indice, valor) => {
+      const x = esquerda + (linhas.length === 1 ? areaL / 2 : (indice * areaL) / (linhas.length - 1));
+      const y = topo + areaA - ((Number(valor) || 0) / maior) * areaA;
+      return [x, y];
+    };
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${largura} ${altura}`);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `Gráfico em ${unidade}. Maior valor ${formatar(maior)}.`);
+    const eixoY = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    eixoY.setAttribute("class", "grafico-linha-eixo");
+    eixoY.setAttribute("d", `M${esquerda} ${topo} V${topo + areaA} H${largura - direita}`);
+    svg.append(eixoY);
+    [0, meio, maior].forEach((valor) => {
+      const y = topo + areaA - (valor / maior) * areaA;
+      const ref = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      ref.setAttribute("class", "grafico-linha-ref");
+      ref.setAttribute("d", `M${esquerda} ${y} H${largura - direita}`);
+      const rotulo = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      rotulo.setAttribute("class", "grafico-linha-rotulo");
+      rotulo.setAttribute("x", "4");
+      rotulo.setAttribute("y", String(y + 3));
+      rotulo.textContent = formatar(valor);
+      svg.append(ref, rotulo);
+    });
+    const coords = linhas.map((item, indice) => ponto(indice, item[1]));
+    const poli = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    poli.setAttribute("fill", "none");
+    poli.setAttribute("stroke", "#3F627A");
+    poli.setAttribute("stroke-width", "2.5");
+    poli.setAttribute("points", coords.map(([x, y]) => `${x},${y}`).join(" "));
+    svg.append(poli);
+    const dica = document.createElement("p");
+    dica.className = "grafico-linha-dica";
+    dica.textContent = "Passe o cursor ou toque em um ponto para ver a data e o valor.";
+    linhas.forEach((item, indice) => {
+      const [x, y] = coords[indice];
+      const data = dataBrasileira(item[0]);
+      const texto = `${data}: ${formatar(item[1])} ${unidade}`.trim();
+      const circulo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circulo.setAttribute("class", "grafico-linha-ponto");
+      circulo.setAttribute("cx", String(x));
+      circulo.setAttribute("cy", String(y));
+      circulo.setAttribute("r", "4");
+      circulo.setAttribute("fill", "#B85A48");
+      circulo.setAttribute("tabindex", "0");
+      const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      title.textContent = texto;
+      circulo.append(title);
+      circulo.addEventListener("mouseenter", () => { dica.textContent = texto; });
+      circulo.addEventListener("focus", () => { dica.textContent = texto; });
+      svg.append(circulo);
+      if (indice === 0 || indice === linhas.length - 1 || indice === Math.floor((linhas.length - 1) / 2)) {
+        const rotulo = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        rotulo.setAttribute("class", "grafico-linha-rotulo");
+        rotulo.setAttribute("x", String(x));
+        rotulo.setAttribute("y", String(altura - 8));
+        rotulo.setAttribute("text-anchor", indice === 0 ? "start" : indice === linhas.length - 1 ? "end" : "middle");
+        rotulo.textContent = data;
+        svg.append(rotulo);
+      }
+    });
+    const caixa = document.createElement("div");
+    caixa.className = "grafico-linha";
+    const unidadeEl = document.createElement("p");
+    unidadeEl.className = "grafico-linha-unidade";
+    unidadeEl.textContent = `Unidade: ${unidade}`;
+    caixa.append(svg, unidadeEl, dica);
+    destino.replaceChildren(caixa);
+  }
+
+  function barrasSimples(destino, linhas, formatar) {
+    if (!destino) return;
+    if (!linhas.length) {
+      destino.replaceChildren(vazio("Não há dados neste período."));
+      return;
+    }
+    const maior = Math.max(...linhas.map((item) => item[1]), 1);
+    const lista = document.createElement("div");
+    lista.className = "grafico-situacao-lista";
+    linhas.forEach(([rotulo, valor]) => {
+      const linha = document.createElement("div");
+      linha.className = "grafico-situacao-linha";
+      const rotuloVisivel = dataBrasileira(rotulo);
+      linha.setAttribute("aria-label", `${rotuloVisivel}: ${formatar(valor)}`);
+      const nome = document.createElement("span");
+      nome.textContent = rotuloVisivel;
+      const trilho = document.createElement("span");
+      trilho.className = "grafico-situacao-trilho";
+      trilho.setAttribute("aria-hidden", "true");
+      const barra = document.createElement("span");
+      barra.className = "grafico-situacao-barra";
+      barra.style.width = `${Math.round((valor / maior) * 100)}%`;
+      trilho.append(barra);
+      const forte = document.createElement("strong");
+      forte.textContent = formatar(valor);
+      linha.append(nome, trilho, forte);
+      lista.append(linha);
+    });
+    destino.replaceChildren(lista);
+  }
+
   function pintarVisao() {
     const leitura = leituraAdministrativa(memoria.nivel, dados?.papel);
     const caixa = document.querySelector("#indicadores-visao");
@@ -539,22 +766,84 @@ export async function iniciarAdmin(loja) {
     if (secaoVisivel("suporte")) {
       atalhos.append(botaoAtalho("Suporte", ["M5 6.5h14v8.2H8.2L5 17.8V6.5Z"], () => irParaSecao("suporte")));
     }
+    const grafico = document.querySelector("#grafico-situacao");
+    const graficos = ["#grafico-vendas", "#grafico-faturamento", "#grafico-mais-vendidas", "#grafico-clientes"].map((seletor) => document.querySelector(seletor));
     if (leitura !== "ok") {
       caixa.replaceChildren(avisoDeSessao(leitura));
+      if (grafico) grafico.hidden = true;
+      graficos.forEach((item) => { if (item) item.hidden = true; });
       if (blocoRecentes) blocoRecentes.hidden = true;
       recentes?.replaceChildren();
       return;
     }
     if (blocoRecentes) blocoRecentes.hidden = false;
-    const indicadores = indicadoresDaVisao(memoria.pedidos);
+    const intervalo = periodoAtual("visao", "periodoVisao");
+    const pedidosPeriodo = pedidosDoPeriodo(memoria.pedidos, intervalo.inicio, intervalo.fim);
+    const indicadores = indicadoresGerenciais(pedidosPeriodo);
+    const base = indicadoresDaVisao(pedidosPeriodo);
     const chamados = chamadosDaVisao === null ? "Não disponível" : String(chamadosDaVisao);
+    const financeiro = podeFinanceiro(dados);
+    const gruposPagos = agruparPedidos(pedidosPeriodo.filter((pedido) => pedido.status === "pago"));
+    const caixaPeriodo = financeiro ? fecharCaixa(gruposPagos, memoria.cobrancas, memoria.cobrancasDisponiveis) : null;
+    const publicadas = memoria.atividades.filter((item) => !item.arquivada_em && !item.foraDoBanco).length;
     caixa.replaceChildren(
-      indicador("Pedidos pagos", String(indicadores.pagos), "", ["M5 12.5 9.2 16.5 19 7.5"]),
-      indicador("Receita bruta", podeFinanceiro(dados) ? moeda.format(indicadores.bruto) : "Restrito", "", ["M4 18.5V5.5M4 18.5h16", "m7 14 3.2-4 3 2.2 4.3-6"]),
-      indicador("Aguardando pagamento", String(indicadores.aguardando), "", ["M12 7v5.2l3.2 2", "M12 20.2a8.2 8.2 0 1 0 0-16.4 8.2 8.2 0 0 0 0 16.4"]),
-      indicador("Chamados pendentes", chamados, "", ["M5 6.5h14v8.2H8.2L5 17.8V6.5Z"]),
+      indicador("Receita bruta", financeiro ? moeda.format(base.bruto) : "Restrito", "Soma dos pedidos pagos no período.", ["M4 18.5V5.5M4 18.5h16", "m7 14 3.2-4 3 2.2 4.3-6"]),
+      indicador("Pedidos pagos", String(base.pagos), "Um código com várias atividades conta um pedido.", ["M5 12.5 9.2 16.5 19 7.5"]),
+      indicador("Aguardando pagamento", String(base.aguardando), "", ["M12 7v5.2l3.2 2", "M12 20.2a8.2 8.2 0 1 0 0-16.4 8.2 8.2 0 0 0 0 16.4"]),
+      indicador("Ticket médio", !financeiro ? "Restrito" : (indicadores.ticket == null ? indisponivel() : moeda.format(indicadores.ticket)), "Receita bruta dividida pelos pedidos pagos."),
     );
-    const lista = pedidosRecentes(memoria.pedidos);
+    const apoio = document.querySelector("#indicadores-visao-apoio");
+    if (apoio) {
+      apoio.replaceChildren(
+        indicador("Receita líquida", !financeiro ? "Restrito" : (caixaPeriodo?.liquido == null ? indisponivel() : moeda.format(caixaPeriodo.liquido)), caixaPeriodo?.motivo || "A receita líquida só aparece com as taxas gravadas.", ["M4 18.5V5.5M4 18.5h16"]),
+        indicador("Pedidos cancelados", String(indicadores.cancelados), "Não entram na receita."),
+        indicador("Pedidos estornados", String(indicadores.estornados), "Não entram na receita."),
+        indicador("Clientes cadastrados", String(memoria.contas.length), "Contas já carregadas no painel."),
+        indicador("Atividades publicadas", String(publicadas), "Atividades no banco que não estão arquivadas."),
+        indicador("Chamados pendentes", chamados, "", ["M5 6.5h14v8.2H8.2L5 17.8V6.5Z"]),
+      );
+    }
+    pintarGraficoSituacao(pedidosPeriodo);
+    const vendas = document.querySelector("#grafico-vendas");
+    const faturamento = document.querySelector("#grafico-faturamento");
+    const mais = document.querySelector("#grafico-mais-vendidas");
+    const clientes = document.querySelector("#grafico-clientes");
+    if (vendas) {
+      vendas.hidden = false;
+      graficoLinha(document.querySelector("#grafico-vendas-barras"), seriePorDia(pedidosPeriodo, "vendas"), (valor) => String(valor), "vendas");
+    }
+    if (faturamento) {
+      faturamento.hidden = false;
+      if (!financeiro) document.querySelector("#grafico-faturamento-barras").replaceChildren(vazio("Restrito", "O faturamento só aparece com permissão financeira."));
+      else graficoLinha(document.querySelector("#grafico-faturamento-barras"), seriePorDia(pedidosPeriodo, "valor"), (valor) => moeda.format(valor), "reais");
+    }
+    if (mais) {
+      mais.hidden = false;
+      const ranking = new Map();
+      pedidosPeriodo.filter((pedido) => pedido.status === "pago").forEach((pedido) => {
+        ranking.set(pedido.titulo, (ranking.get(pedido.titulo) || 0) + 1);
+      });
+      barrasSimples(
+        document.querySelector("#grafico-mais-vendidas-barras"),
+        [...ranking.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5),
+        (valor) => String(valor),
+      );
+    }
+    if (clientes) {
+      clientes.hidden = false;
+      const destinoClientes = document.querySelector("#grafico-clientes-barras");
+      const comData = [...(memoria.contasExtra?.values() || [])].filter((conta) => conta.criado_em);
+      if (!comData.length) destinoClientes.replaceChildren(vazio("Não disponível", "A data de cadastro não veio na consulta atual."));
+      else {
+        const mapa = new Map();
+        comData.filter((conta) => noPeriodoConta(conta.criado_em, intervalo)).forEach((conta) => {
+          const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(conta.criado_em));
+          mapa.set(dia, (mapa.get(dia) || 0) + 1);
+        });
+        barrasSimples(destinoClientes, [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0])), (valor) => String(valor));
+      }
+    }
+    const lista = pedidosRecentes(pedidosPeriodo);
     if (!lista.length) recentes.replaceChildren(vazio("Nenhum pedido cadastrado.", "Quando alguém comprar, o pedido aparece aqui."));
     else {
       recentes.replaceChildren(montarTabela(
@@ -562,15 +851,25 @@ export async function iniciarAdmin(loja) {
         lista.map((grupo) => ({
           tr: document.createElement("tr"),
           celulas: [
-            celula("Data", quando.format(new Date(grupo.criado_em))),
-            celula("Código", grupo.txid),
+            celula("Data", quando.format(new Date(grupo.criado_em)), "sem-quebra"),
+            celula("Código", grupo.txid, "sem-quebra"),
             celula("Cliente", nomeCliente(grupo)),
-            celula("Valor histórico", moeda.format(grupo.valor), "numero"),
+            celula("Valor histórico", financeiro ? moeda.format(grupo.valor) : "Restrito", "numero"),
             celula("Situação", selo(...rotuloStatus(grupo.status))),
           ],
         })),
+        null,
+        "tabela-pedidos",
       ));
     }
+  }
+
+  function noPeriodoConta(iso, intervalo) {
+    if (!iso) return false;
+    const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+    if (intervalo.inicio && dia < intervalo.inicio) return false;
+    if (intervalo.fim && dia > intervalo.fim) return false;
+    return true;
   }
 
   let situacaoAtividade = "publicadas";
@@ -742,14 +1041,27 @@ export async function iniciarAdmin(loja) {
     }
   }
 
+  function vendasDaAtividade(atividade) {
+    return memoria.pedidos.filter((pedido) => pedido.atividade_id === atividade.id && pedido.status === "pago").length;
+  }
+
   function atividadesFiltradas() {
     const termo = document.querySelector("#busca-atividade").value.trim().toLocaleLowerCase("pt-BR");
-    return memoria.atividades.filter((item) => {
+    const categoria = document.querySelector("#filtro-categoria-lista")?.value || "";
+    const ordem = document.querySelector("#ordem-atividade")?.value || "titulo";
+    const lista = memoria.atividades.filter((item) => {
       if (situacaoAtividade === "publicadas" && (item.arquivada_em || item.foraDoBanco)) return false;
       if (situacaoAtividade === "arquivadas" && !item.arquivada_em) return false;
       if (situacaoAtividade === "rascunhos" && !item.foraDoBanco) return false;
+      if (categoria && categoriaDe(item) !== categoria && item.area !== categoria) return false;
       if (termo && !item.titulo.toLocaleLowerCase("pt-BR").includes(termo)) return false;
       return true;
+    });
+    return lista.sort((a, b) => {
+      if (ordem === "preco") return (Number(a.preco) || 0) - (Number(b.preco) || 0);
+      if (ordem === "vendas") return vendasDaAtividade(b) - vendasDaAtividade(a);
+      if (ordem === "publicacao") return String(b.publicada_em || "").localeCompare(String(a.publicada_em || ""));
+      return a.titulo.localeCompare(b.titulo, "pt-BR");
     });
   }
 
@@ -787,7 +1099,13 @@ export async function iniciarAdmin(loja) {
     const visiveis = atividadesFiltradas();
     const resumoLista = document.querySelector("#atividades-resumo");
     if (resumoLista) {
-      resumoLista.textContent = "Busque pelo título. Editar e Excluir ficam em cada atividade.";
+      resumoLista.textContent = "Busque, filtre e ordene. A exclusão continua pedindo confirmação.";
+    }
+    const contagem = document.querySelector("#atividades-contagem");
+    if (contagem) {
+      const publicadas = memoria.atividades.filter((item) => !item.arquivada_em && !item.foraDoBanco).length;
+      const rascunhos = memoria.atividades.filter((item) => item.foraDoBanco).length;
+      contagem.textContent = `${quantidadeTexto(publicadas, "publicada", "publicadas")} · ${quantidadeTexto(rascunhos, "rascunho", "rascunhos")}`;
     }
     if (!visiveis.length) {
       const vazioDe = situacaoAtividade === "rascunhos"
@@ -808,13 +1126,23 @@ export async function iniciarAdmin(loja) {
       titulo.textContent = atividade.titulo;
       titulo.title = atividade.titulo;
       const meta = document.createElement("p");
-      const partes = [areaVisivel(atividade), moeda.format(Number(atividade.preco) || 0), situacaoAtividadeTexto(atividade)].filter(Boolean);
+      const partes = [areaVisivel(atividade), moeda.format(Number(atividade.preco) || 0)].filter(Boolean);
       meta.textContent = partes.join(" · ");
-      info.append(titulo, meta);
+      const detalhes = document.createElement("p");
+      detalhes.className = "detalhe-atividade";
+      const publicada = atividade.publicada_em ? quando.format(new Date(atividade.publicada_em)) : indisponivel();
+      detalhes.textContent = `${quantidadeTexto(vendasDaAtividade(atividade), "venda paga", "vendas pagas")} · publicação ${publicada}`;
+      const publicacao = document.createElement("span");
+      publicacao.className = "selo-publicacao";
+      publicacao.textContent = situacaoAtividadeTexto(atividade);
+      artigo.dataset.publicacao = atividade.arquivada_em ? "arquivada" : (atividade.foraDoBanco ? "rascunho" : "publicada");
+      info.append(titulo, meta, detalhes, publicacao);
       const acoes = document.createElement("div");
       acoes.className = "acoes-atividade";
       acoes.append(botaoAcao("Editar", () => abrirEdicao(atividade)));
-      acoes.append(botaoAcao("Excluir", () => apagarCadastro(atividade), "botao-perigo"));
+      acoes.append(menuAcoes([
+        { texto: "Excluir", aoClicar: () => apagarCadastro(atividade) },
+      ]));
       artigo.append(miniaturaCapa(atividade), info, acoes);
       grade.append(artigo);
     });
@@ -827,7 +1155,15 @@ export async function iniciarAdmin(loja) {
     if (!atividade.pdfInfo?.ok) return { arquivo: indisponivel(), quando: indisponivel(), situacao: "Não foi possível verificar" };
     if (!atividade.pdfInfo.pdf && !atividade.arquivo) return { arquivo: "Nenhum", quando: "—", situacao: "Sem PDF" };
     const atualizado = atividade.pdfInfo.pdf?.atualizado ? quando.format(new Date(atividade.pdfInfo.pdf.atualizado)) : indisponivel();
-    return { arquivo: atividade.arquivo || atividade.pdfInfo.pdf?.nome || "Nenhum", quando: atualizado, situacao: "PDF no espaço privado" };
+    const tamanho = Number(atividade.pdfInfo.pdf?.tamanho);
+    return {
+      arquivo: atividade.arquivo || atividade.pdfInfo.pdf?.nome || "Nenhum",
+      quando: atualizado,
+      situacao: "PDF no espaço privado",
+      tamanho: Number.isFinite(tamanho) && tamanho > 0 ? formatarTamanho(tamanho) : indisponivel(),
+      paginas: indisponivel(),
+      versao: atividade.pdfAnterior || atividade.arquivo_anterior ? "Há versão anterior guardada" : "Versão atual",
+    };
   }
 
   let pdfAlvo = null;
@@ -871,6 +1207,11 @@ export async function iniciarAdmin(loja) {
       const artigo = document.createElement("article");
       artigo.className = "cartao-pdf";
       artigo.dataset.atividade = atividade.id;
+      artigo.dataset.pdf = info.situacao === "PDF no espaço privado" ? "privado" : "outro";
+      const icone = document.createElement("div");
+      icone.className = "icone-pdf";
+      icone.setAttribute("aria-hidden", "true");
+      icone.textContent = "PDF";
       const dados = document.createElement("div");
       dados.className = "cartao-pdf-dados";
       const titulo = document.createElement("h3");
@@ -887,7 +1228,10 @@ export async function iniciarAdmin(loja) {
       const situacaoPdf = selo(info.situacao === "PDF no espaço privado" ? "Privado" : info.situacao, info.situacao === "PDF no espaço privado" ? "ok" : "neutro");
       situacaoPdf.title = info.situacao;
       meta.append(quandoPdf, situacaoPdf);
-      dados.append(titulo, arquivo, meta);
+      const extra = document.createElement("p");
+      extra.className = "cartao-pdf-meta";
+      extra.textContent = `Tamanho ${info.tamanho || indisponivel()} · páginas ${info.paginas || indisponivel()} · ${info.versao || "Versão atual"}`;
+      dados.append(titulo, arquivo, meta, extra);
       const acoes = document.createElement("div");
       acoes.className = "acoes-pdf";
       if (!atividade.foraDoBanco) {
@@ -915,7 +1259,7 @@ export async function iniciarAdmin(loja) {
           acoes.append(botaoAcao("Restaurar anterior", () => restaurarPdf(atividade)));
         }
       }
-      artigo.append(dados, acoes);
+      artigo.append(icone, dados, acoes);
       grade.append(artigo);
     });
     lista.replaceChildren(grade);
@@ -943,7 +1287,7 @@ export async function iniciarAdmin(loja) {
       return;
     }
     destino.replaceChildren(montarTabela(
-      ["Data", "Pedido", "Cliente", "Materiais", "Valor", "Status", "Asaas", "Ações"],
+      ["Data", "Pedido", "Cliente", "Materiais", "Valor", "Status", "Origem", "Asaas", "Ações"],
       lista.map((grupo) => {
         const acoes = document.createElement("div");
         acoes.className = "acoes";
@@ -952,19 +1296,20 @@ export async function iniciarAdmin(loja) {
         return {
           tr: document.createElement("tr"),
           celulas: [
-            celula("Data", quando.format(new Date(grupo.criado_em))),
+            celula("Data", quando.format(new Date(grupo.criado_em)), "sem-quebra"),
             celula("Pedido", grupo.txid, "sem-quebra"),
             celula("Cliente", pessoa(nomeCliente(grupo), grupo.perfis?.email || "")),
             celula("Materiais", listaMateriais(grupo)),
             celula("Valor", moeda.format(grupo.valor), "numero"),
             celula("Status", selo(...rotuloStatus(grupo.status))),
+            celula("Origem", leitura.origem === "asaas" ? "Asaas" : leitura.origem === "manual" ? "Pix manual" : indisponivel()),
             celula("Asaas", leitura.asaas === "Pix manual" || leitura.asaas === "Não disponível" ? selo(leitura.asaas, "neutro") : Object.assign(document.createElement("span"), { className: "texto-quebra", textContent: leitura.asaas })),
             celula("Ações", acoes, "celula-acoes"),
           ],
         };
       }),
-      ["7.2rem", "9.4rem", "13rem", "14rem", "7.4rem", "6.6rem", "7.4rem", "10.5rem"],
-      "tabela-larga",
+      null,
+      "tabela-pedidos",
     ));
   }
 
@@ -980,18 +1325,20 @@ export async function iniciarAdmin(loja) {
   }
 
   function intervalosFinanceiro() {
-    return {
-      inicio: document.querySelector("#financeiro-inicio").value,
-      fim: document.querySelector("#financeiro-fim").value,
-    };
+    return periodoAtual("financeiro", "periodoFinanceiro");
   }
 
   function pintarFinanceiro() {
     const apoio = document.querySelector("#indicadores-financeiro-apoio");
     const barraFinanceiro = document.querySelector("[data-painel='financeiro'] .filtros-painel");
     if (barraFinanceiro) barraFinanceiro.hidden = !podeFinanceiro(dados);
+    const periodoFinanceiro = document.querySelector("#periodo-financeiro");
+    if (periodoFinanceiro) periodoFinanceiro.hidden = !podeFinanceiro(dados);
+    document.querySelectorAll("[data-painel='financeiro'] .bloco-financeiro, #financeiro-integracao").forEach((bloco) => {
+      bloco.hidden = !podeFinanceiro(dados);
+    });
     if (!podeFinanceiro(dados)) {
-      document.querySelector("#indicadores-financeiro").replaceChildren(vazio("O financeiro desta conta não está liberado."));
+      document.querySelector("#indicadores-financeiro").replaceChildren(vazio("Financeiro não disponível nesta sessão.", "Esta conta não tem autorização para ver valores, exportações ou a conciliação."));
       if (apoio) apoio.replaceChildren();
       document.querySelector("#grafico-bruto").replaceChildren();
       document.querySelector("#lista-periodos").replaceChildren();
@@ -1015,11 +1362,22 @@ export async function iniciarAdmin(loja) {
       document.querySelector("#lista-periodos").replaceChildren();
       document.querySelector("#ranking-vendas")?.replaceChildren();
       document.querySelector("#tabela-financeiro").replaceChildren();
+      document.querySelectorAll("[data-painel='financeiro'] .bloco-financeiro").forEach((bloco) => {
+        bloco.hidden = true;
+      });
       return;
     }
+    document.querySelectorAll("[data-painel='financeiro'] .bloco-financeiro, #financeiro-integracao").forEach((bloco) => {
+      bloco.hidden = false;
+    });
     const resumo = resumirVendas(noPeriodo);
     const pagos = noPeriodo.filter((pedido) => pedido.status === "pago");
     const gruposPagos = agruparPedidos(pagos);
+    const gruposPeriodo = agruparPedidos(noPeriodo);
+    const aguardandoValor = gruposPeriodo
+      .filter((grupo) => grupo.status === "aguardando")
+      .reduce((soma, grupo) => soma + (Number(grupo.valor) || 0), 0);
+    const ticket = gruposPagos.length ? Math.round((resumo.bruto / gruposPagos.length) * 100) / 100 : null;
     const notaReceita = !gruposPagos.length && memoria.pedidos.length
       ? "Nenhuma venda paga neste período. Amplie as datas para ver registros anteriores."
       : "Soma dos pedidos em que todos os materiais estão pagos. Pendente e cancelado não entram.";
@@ -1030,15 +1388,21 @@ export async function iniciarAdmin(loja) {
     document.querySelector("#indicadores-financeiro").replaceChildren(
       indicador("Receita bruta", moeda.format(resumo.bruto), notaReceita),
       indicador("Receita líquida", caixaPeriodo.liquido == null ? indisponivel() : moeda.format(caixaPeriodo.liquido), caixaPeriodo.motivo),
-      indicador("Vendas confirmadas", String(resumo.pedidosPagos), "Um código com várias atividades conta uma venda. O valor soma todos os materiais pagos."),
-      indicador("Aguardando pagamento", String(resumo.aguardando), "Pedidos ainda não confirmados. Não entram na receita."),
+      indicador("Valores recebidos", moeda.format(resumo.bruto), "Soma dos pedidos pagos no período. Não é o saldo da conta Asaas."),
+      indicador("Aguardando pagamento", moeda.format(aguardandoValor), "Pedidos ainda não confirmados. Não entram na receita."),
     );
     apoio.replaceChildren(
+      indicador("Ticket médio", ticket == null ? indisponivel() : moeda.format(ticket), "Receita bruta dividida pelos pedidos pagos."),
       indicador("Atividades vendidas", String(resumo.unidadesPagas), "Cada material pago conta uma unidade."),
-      indicador("Cancelados ou estornados", String(resumo.encerrados), "Não entram na receita bruta."),
       indicador("Taxas Asaas", caixaPeriodo.taxa == null ? indisponivel() : moeda.format(caixaPeriodo.taxa), caixaPeriodo.taxa == null ? "Há venda sem tarifa gravada. Nenhuma taxa é presumida." : "Pix manual entra com taxa zero. Cobrança Asaas soma a tarifa gravada."),
       indicador("Estornos", estornos == null ? indisponivel() : moeda.format(estornos.reduce((soma, item) => soma + (Number(item.valor_bruto) || 0), 0)), estornos == null ? "O valor do estorno só aparece quando o Asaas gravar a cobrança." : "Soma do bruto das cobranças estornadas neste intervalo. Esses pedidos não entram na receita."),
     );
+    const integracao = document.querySelector("#financeiro-integracao");
+    if (integracao) {
+      integracao.textContent = memoria.cobrancasDisponiveis
+        ? "A consulta de cobranças respondeu. Teste e produção: Não disponível, porque essa distinção não vem na consulta atual."
+        : "Situação da integração Asaas: Não disponível. A consulta das cobranças não retornou.";
+    }
     const ranking = new Map();
     pagos.forEach((pedido) => {
       const atual = ranking.get(pedido.atividade_id) || { titulo: pedido.titulo, quantidade: 0, bruto: 0 };
@@ -1075,25 +1439,9 @@ export async function iniciarAdmin(loja) {
         grafico.replaceChildren(vazio("Nenhuma venda confirmada nesse intervalo."));
         periodos.replaceChildren();
       } else {
-        const maior = Math.max(...mapa.values());
-        grafico.replaceChildren();
+        const serie = [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+        graficoLinha(grafico, serie, (valor) => moeda.format(valor), "reais");
         periodos.replaceChildren();
-        [...mapa.entries()].reverse().forEach(([chave, valor]) => {
-        const linha = document.createElement("div");
-        linha.className = "barra-linha";
-        const nome = document.createElement("span");
-        nome.textContent = chave;
-        const trilho = document.createElement("div");
-        trilho.className = "barra";
-        const preenchimento = document.createElement("span");
-        preenchimento.style.width = `${maior ? (valor / maior) * 100 : 0}%`;
-        trilho.append(preenchimento);
-        const valorTexto = document.createElement("strong");
-        valorTexto.textContent = moeda.format(valor);
-        linha.append(nome, trilho, valorTexto);
-        grafico.append(linha);
-      });
-      periodos.replaceChildren();
     }
     const tabela = document.querySelector("#tabela-financeiro");
     if (!gruposPagos.length) tabela.replaceChildren(vazio("Nenhuma venda paga nesse intervalo."));
@@ -1105,7 +1453,7 @@ export async function iniciarAdmin(loja) {
           return {
             tr: document.createElement("tr"),
             celulas: [
-              celula("Data", quando.format(new Date(grupo.criado_em))),
+              celula("Data", quando.format(new Date(grupo.criado_em)), "sem-quebra"),
               celula("Pedido", grupo.txid, "sem-quebra"),
               celula("Cliente", pessoa(nomeCliente(grupo), grupo.perfis?.email || "")),
               celula("Valor bruto", moeda.format(grupo.valor), "numero"),
@@ -1115,8 +1463,8 @@ export async function iniciarAdmin(loja) {
             ],
           };
         }),
-        ["7.2rem", "9.4rem", "14rem", "7rem", "7rem", "7.4rem", "6.4rem"],
-        "tabela-larga",
+        null,
+        "tabela-pedidos",
       ));
     }
   }
@@ -1141,12 +1489,19 @@ export async function iniciarAdmin(loja) {
     }
     const termo = (document.querySelector("#busca-cliente")?.value || "").trim().toLocaleLowerCase("pt-BR");
     const filtro = document.querySelector("#filtro-cliente")?.value || "";
+    const ordem = document.querySelector("#ordem-cliente")?.value || "nome";
     const contas = memoria.contas.filter((conta) => {
       const compras = comprasDaConta(conta);
       if (filtro === "compra" && !compras.some((pedido) => pedido.status === "pago")) return false;
       if (filtro === "sem" && compras.length) return false;
       if (!termo) return true;
       return `${conta.nome} ${conta.email}`.toLocaleLowerCase("pt-BR").includes(termo);
+    }).sort((a, b) => {
+      const pagosA = comprasDaConta(a).filter((pedido) => pedido.status === "pago");
+      const pagosB = comprasDaConta(b).filter((pedido) => pedido.status === "pago");
+      if (ordem === "gasto") return pagosB.reduce((soma, pedido) => soma + (Number(pedido.valor) || 0), 0) - pagosA.reduce((soma, pedido) => soma + (Number(pedido.valor) || 0), 0);
+      if (ordem === "pedidos") return agruparPedidos(pagosB).length - agruparPedidos(pagosA).length;
+      return String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR");
     });
     if (!memoria.contas.length) {
       destino.replaceChildren(vazio("Nenhuma conta ainda.", "As pessoas aparecem aqui depois de criar uma conta."));
@@ -1167,11 +1522,13 @@ export async function iniciarAdmin(loja) {
         : `${contas.length} contas no cadastro da loja, inclusive quem ainda não comprou. A data de cadastro, a confirmação do e-mail e o último acesso dependem da migração de atendimento, que ainda não foi aplicada.`;
     destino.replaceChildren(nota);
     destino.append(montarTabela(
-      ["Nome", "E-mail", "Papel", "Pedidos pagos", "Materiais pagos", "Ações"],
+      ["Nome", "E-mail", "Cadastro", "E-mail confirmado", "Último acesso", "Pedidos pagos", "Materiais", "Total gasto", "Ações"],
       pagina.map((conta) => {
         const historico = comprasDaConta(conta);
         const compras = historico.filter((pedido) => pedido.status === "pago");
         const pedidosPagos = agruparPedidos(compras).length;
+        const totalGasto = compras.reduce((soma, pedido) => soma + (Number(pedido.valor) || 0), 0);
+        const extraLinha = memoria.contasExtra?.get(conta.id);
         const extra = memoria.contasExtra?.get(conta.id);
         const acoes = document.createElement("div");
         acoes.className = "acoes";
@@ -1182,9 +1539,10 @@ export async function iniciarAdmin(loja) {
           titulo.textContent = conta.nome;
           const ficha = document.createElement("p");
           ficha.className = "texto-secao";
-          const confirmacao = extra ? (extra.email_confirmado ? "E-mail confirmado." : "E-mail ainda não confirmado.") : "Confirmação do e-mail indisponível até a migração autorizada.";
-          const acesso = extra?.ultimo_acesso ? `Último acesso em ${quando.format(new Date(extra.ultimo_acesso))}.` : "Último acesso indisponível nesta consulta.";
-          ficha.textContent = `${conta.email} · ${rotuloPapel(conta.papel)}. ${confirmacao} ${acesso}`;
+          const confirmacao = extra?.email_confirmado === true ? "E-mail confirmado." : extra?.email_confirmado === false ? "E-mail ainda não confirmado." : "Confirmação do e-mail: Não disponível.";
+          const acesso = extra?.ultimo_acesso ? `Último acesso em ${quando.format(new Date(extra.ultimo_acesso))}.` : "Último acesso: Não disponível.";
+          const cadastro = extra?.criado_em ? `Cadastro em ${quando.format(new Date(extra.criado_em))}.` : "Data de cadastro: Não disponível.";
+          ficha.textContent = `${conta.email} · ${rotuloPapel(conta.papel)}. ${cadastro} ${confirmacao} ${acesso}`;
           aberto.append(titulo, ficha);
           if (!historico.length) {
             aberto.append(vazio("Nenhuma compra registrada para esta conta.", "A pessoa está cadastrada mesmo sem pedido."));
@@ -1213,16 +1571,21 @@ export async function iniciarAdmin(loja) {
               email.className = "email-quebra";
               email.textContent = conta.email || "";
               email.title = conta.email || "";
+              email.tabIndex = 0;
               return email;
             })()),
-            celula("Papel", selo(rotuloPapel(conta.papel), conta.papel || "cliente")),
+            celula("Cadastro", extraLinha?.criado_em ? quando.format(new Date(extraLinha.criado_em)) : indisponivel()),
+            celula("E-mail confirmado", extraLinha?.email_confirmado === true ? selo("Confirmado", "ok") : extraLinha?.email_confirmado === false ? selo("Pendente", "espera") : indisponivel()),
+            celula("Último acesso", extraLinha?.ultimo_acesso ? quando.format(new Date(extraLinha.ultimo_acesso)) : indisponivel()),
             celula("Pedidos pagos", String(pedidosPagos), "numero"),
-            celula("Materiais pagos", String(compras.length), "numero"),
+            celula("Materiais", String(compras.length), "numero"),
+            celula("Total gasto", podeFinanceiro(dados) ? moeda.format(totalGasto) : "Restrito", "numero"),
             celula("Ações", acoes, "celula-acoes"),
           ],
         };
       }),
-      ["18%", "28%", "14%", "14%", "14%", "12%"],
+      null,
+      "tabela-pedidos",
     ));
     if (paginas > 1) {
       const navegacao = document.createElement("div");
@@ -1251,7 +1614,11 @@ export async function iniciarAdmin(loja) {
     pintarClientes();
   });
   const botaoFinanceiro = document.querySelector("[data-secao='financeiro']");
-  if (botaoFinanceiro) botaoFinanceiro.hidden = true;
+  if (botaoFinanceiro) botaoFinanceiro.hidden = !podeFinanceiro(dados);
+  const botaoConfig = document.querySelector("[data-secao='configuracoes']");
+  if (botaoConfig) botaoConfig.hidden = !administra(dados?.papel);
+  const botaoRelatorio = document.querySelector("[data-secao='relatorios']");
+  if (botaoRelatorio) botaoRelatorio.hidden = !administra(dados?.papel);
 
   async function pintarConciliacao() {
     const bloco = document.querySelector("#conciliacao");
@@ -1304,6 +1671,93 @@ export async function iniciarAdmin(loja) {
     aviso(status, gravado.mensagem || (gravado.ok ? "Exceção encerrada." : "Não foi possível encerrar."), Boolean(gravado.ok));
   });
 
+
+  function pintarRelatorio() {
+    const caixa = document.querySelector("#indicadores-relatorio");
+    const tabela = document.querySelector("#tabela-relatorio");
+    const exportar = document.querySelector("#exportar-relatorio");
+    if (!caixa || !tabela) return;
+    const leitura = leituraAdministrativa(memoria.nivel, dados?.papel);
+    if (leitura !== "ok") {
+      caixa.replaceChildren(avisoDeSessao(leitura));
+      tabela.replaceChildren();
+      if (exportar) exportar.hidden = true;
+      return;
+    }
+    const intervalo = periodoAtual("relatorio", "periodoRelatorio");
+    const pedidosPeriodo = pedidosDoPeriodo(memoria.pedidos, intervalo.inicio, intervalo.fim);
+    const indicadores = indicadoresGerenciais(pedidosPeriodo);
+    const financeiro = podeFinanceiro(dados);
+    const contasPeriodo = [...(memoria.contasExtra?.values() || [])].filter((conta) => conta.criado_em && noPeriodoConta(conta.criado_em, intervalo));
+    caixa.replaceChildren(
+      indicador("Pedidos pagos", String(indicadores.pagos), "Um código com várias atividades conta uma venda."),
+      indicador("Materiais pagos", String(indicadores.unidades), "Cada material pago conta uma unidade."),
+      indicador("Ticket médio", !financeiro ? "Restrito" : (indicadores.ticket == null ? indisponivel() : moeda.format(indicadores.ticket)), ""),
+      indicador("Receita bruta", financeiro ? moeda.format(indicadores.bruto) : "Restrito", ""),
+      indicador("Pedidos cancelados", String(indicadores.cancelados), ""),
+      indicador("Pedidos estornados", String(indicadores.estornados), ""),
+      indicador("Novos clientes", memoria.contasExtra ? String(contasPeriodo.length) : indisponivel(), "Só conta quando a data de cadastro vem na consulta autorizada."),
+    );
+    const situacao = document.querySelector("#relatorio-situacao");
+    if (situacao) {
+      barrasSimples(situacao, [
+        ["Pagos", indicadores.pagos],
+        ["Aguardando", indicadores.aguardando],
+        ["Cancelados", indicadores.cancelados],
+        ["Estornados", indicadores.estornados],
+      ], (valor) => String(valor));
+    }
+    const categoria = document.querySelector("#relatorio-categoria");
+    if (categoria) {
+      const porCategoria = new Map();
+      pedidosPeriodo.filter((pedido) => pedido.status === "pago").forEach((pedido) => {
+        const atividade = memoria.atividades.find((item) => item.id === pedido.atividade_id);
+        const nome = atividade ? (categoriaDe(atividade) || "Sem categoria") : "Sem categoria";
+        porCategoria.set(nome, (porCategoria.get(nome) || 0) + 1);
+      });
+      if (![...porCategoria.keys()].some((nome) => nome !== "Sem categoria")) {
+        categoria.replaceChildren(vazio("Não disponível", "A categoria só aparece quando a atividade traz essa informação."));
+      } else {
+        barrasSimples(categoria, [...porCategoria.entries()].sort((a, b) => b[1] - a[1]), (valor) => String(valor));
+      }
+    }
+    const novos = document.querySelector("#relatorio-clientes");
+    if (novos) {
+      if (!memoria.contasExtra || ![...memoria.contasExtra.values()].some((conta) => conta.criado_em)) {
+        novos.replaceChildren(vazio("Não disponível", "A data de cadastro não veio na consulta atual."));
+      } else {
+        const mapa = new Map();
+        contasPeriodo.forEach((conta) => {
+          const dia = diaLocal(conta.criado_em);
+          mapa.set(dia, (mapa.get(dia) || 0) + 1);
+        });
+        barrasSimples(novos, [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0])), (valor) => String(valor));
+      }
+    }
+    const ranking = new Map();
+    pedidosPeriodo.filter((pedido) => pedido.status === "pago").forEach((pedido) => {
+      const atual = ranking.get(pedido.titulo) || { titulo: pedido.titulo, quantidade: 0, bruto: 0 };
+      atual.quantidade += 1;
+      atual.bruto += Number(pedido.valor) || 0;
+      ranking.set(pedido.titulo, atual);
+    });
+    const linhas = [...ranking.values()].sort((a, b) => b.quantidade - a.quantidade);
+    tabela.replaceChildren(linhas.length
+      ? montarTabela(
+        ["Atividade", "Unidades", "Receita bruta"],
+        linhas.map((item) => ({
+          tr: document.createElement("tr"),
+          celulas: [
+            celula("Atividade", item.titulo),
+            celula("Unidades", String(item.quantidade), "numero"),
+            celula("Receita bruta", financeiro ? moeda.format(item.bruto) : "Restrito", "numero"),
+          ],
+        })),
+      )
+      : vazio("Nenhuma venda paga neste período."));
+    if (exportar) exportar.hidden = !financeiro;
+  }
+
   function pintarTudo() {
     pintarVisao();
     pintarAtividades();
@@ -1311,6 +1765,7 @@ export async function iniciarAdmin(loja) {
     pintarPedidos();
     pintarFinanceiro();
     pintarClientes();
+    pintarRelatorio();
     pintarEquipe();
     carregarSuporte();
     completarContas();
@@ -1327,6 +1782,107 @@ export async function iniciarAdmin(loja) {
       pintarAtividades();
     });
   });
+
+  document.querySelector("#filtro-categoria-lista")?.addEventListener("change", pintarAtividades);
+  document.querySelector("#ordem-atividade")?.addEventListener("change", pintarAtividades);
+  document.querySelector("#limpar-filtros-pedido")?.addEventListener("click", () => {
+    ["#busca-pedido", "#pedidos-status", "#pedidos-inicio", "#pedidos-fim"].forEach((seletor) => {
+      const campo = document.querySelector(seletor);
+      if (campo) campo.value = "";
+    });
+    pintarPedidos();
+  });
+  function sincronizarAtalho(seletor, valor) {
+    const campo = document.querySelector(seletor);
+    if (campo && valor) campo.value = valor;
+  }
+  document.querySelector("#visao-atalho")?.addEventListener("change", (evento) => {
+    const valor = evento.target.value;
+    if (valor === "personalizado") {
+      document.querySelector("#periodo-visao")?.classList.remove("periodo-aberto");
+      document.querySelector("#visao-inicio")?.focus();
+      return;
+    }
+    document.querySelector(`[data-periodo-visao="${valor}"]`)?.click();
+  });
+  document.querySelector("#relatorio-atalho")?.addEventListener("change", (evento) => {
+    const valor = evento.target.value;
+    if (valor === "personalizado") {
+      document.querySelector("#relatorio-inicio")?.focus();
+      return;
+    }
+    document.querySelector(`[data-periodo-relatorio="${valor}"]`)?.click();
+  });
+  document.querySelector("#financeiro-atalho")?.addEventListener("change", (evento) => {
+    const valor = evento.target.value;
+    if (valor === "personalizado") {
+      document.querySelector("#financeiro-inicio")?.focus();
+      return;
+    }
+    document.querySelector(`[data-periodo-financeiro="${valor}"]`)?.click();
+  });
+  document.querySelectorAll("[data-periodo-visao]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      memoria.periodoVisao = botao.dataset.periodoVisao;
+      const inicio = document.querySelector("#visao-inicio");
+      const fim = document.querySelector("#visao-fim");
+      if (inicio) inicio.value = "";
+      if (fim) fim.value = "";
+      document.querySelectorAll("[data-periodo-visao]").forEach((item) => item.setAttribute("aria-pressed", String(item === botao)));
+      sincronizarAtalho("#visao-atalho", botao.dataset.periodoVisao);
+      const notaPeriodo = document.querySelector("#nota-periodo-visao");
+      if (notaPeriodo) {
+        notaPeriodo.hidden = botao.dataset.periodoVisao !== "tudo";
+        notaPeriodo.textContent = "Todo o período não usa os campos de data como filtro.";
+      }
+      document.querySelector("#periodo-visao")?.classList.toggle("periodo-aberto", botao.dataset.periodoVisao === "tudo");
+      pintarVisao();
+    });
+  });
+  ["#visao-inicio", "#visao-fim"].forEach((seletor) => {
+    document.querySelector(seletor)?.addEventListener("change", () => {
+      const notaPeriodo = document.querySelector("#nota-periodo-visao");
+      if (notaPeriodo) notaPeriodo.hidden = true;
+      document.querySelector("#periodo-visao")?.classList.remove("periodo-aberto");
+      pintarVisao();
+    });
+  });
+  document.querySelectorAll("[data-periodo-relatorio]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      memoria.periodoRelatorio = botao.dataset.periodoRelatorio;
+      const inicio = document.querySelector("#relatorio-inicio");
+      const fim = document.querySelector("#relatorio-fim");
+      if (inicio) inicio.value = "";
+      if (fim) fim.value = "";
+      document.querySelectorAll("[data-periodo-relatorio]").forEach((item) => item.setAttribute("aria-pressed", String(item === botao)));
+      sincronizarAtalho("#relatorio-atalho", botao.dataset.periodoRelatorio);
+      pintarRelatorio();
+    });
+  });
+  ["#relatorio-inicio", "#relatorio-fim"].forEach((seletor) => {
+    document.querySelector(seletor)?.addEventListener("change", pintarRelatorio);
+  });
+  document.querySelector("#exportar-relatorio")?.addEventListener("click", () => {
+    if (!podeFinanceiro(dados)) return;
+    const intervalo = periodoAtual("relatorio", "periodoRelatorio");
+    const pagos = agruparPedidos(pedidosDoPeriodo(memoria.pedidos, intervalo.inicio, intervalo.fim).filter((pedido) => pedido.status === "pago"));
+    const linhas = [["Data", "Pedido", "Valor bruto", "Status"]];
+    pagos.forEach((grupo) => {
+      linhas.push([quando.format(new Date(grupo.criado_em)), grupo.txid, moeda.format(grupo.valor), "Pago"]);
+    });
+    const texto = linhas.map((colunas) => colunas.map(celulaCsv).join(";")).join("\n");
+    const blob = new Blob([`\uFEFF${texto}`], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "relatorio-inclusao.csv";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    aviso(document.querySelector("#relatorio-aviso"), "Relatório exportado.", true);
+  });
+
   document.querySelector("#busca-atividade")?.addEventListener("input", pintarAtividades);
   document.addEventListener("click", fecharMenus);
   document.querySelector("#busca-cliente")?.addEventListener("input", () => {
@@ -1336,6 +1892,22 @@ export async function iniciarAdmin(loja) {
   document.querySelector("#filtro-cliente")?.addEventListener("change", () => {
     memoria.paginaClientes = 0;
     pintarClientes();
+  });
+  document.querySelector("#ordem-cliente")?.addEventListener("change", () => {
+    memoria.paginaClientes = 0;
+    pintarClientes();
+  });
+  document.querySelectorAll("[data-periodo-financeiro]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      memoria.periodoFinanceiro = botao.dataset.periodoFinanceiro;
+      const inicio = document.querySelector("#financeiro-inicio");
+      const fim = document.querySelector("#financeiro-fim");
+      if (inicio) inicio.value = "";
+      if (fim) fim.value = "";
+      document.querySelectorAll("[data-periodo-financeiro]").forEach((item) => item.setAttribute("aria-pressed", String(item === botao)));
+      sincronizarAtalho("#financeiro-atalho", botao.dataset.periodoFinanceiro);
+      pintarFinanceiro();
+    });
   });
   async function completarContas() {
     const nivel = loja.nivelAcesso ? await loja.nivelAcesso() : null;
@@ -1410,6 +1982,17 @@ export async function iniciarAdmin(loja) {
 
   function pintarSuporte() {
     const destino = document.querySelector("#lista-suporte");
+    const indicadores = document.querySelector("#indicadores-suporte");
+    if (indicadores) {
+      if (!Array.isArray(suporteItens)) indicadores.replaceChildren();
+      else {
+        indicadores.replaceChildren(
+          indicador("Chamados abertos", String(suporteItens.filter((item) => item.status === "aberto").length), ""),
+          indicador("Em atendimento", String(suporteItens.filter((item) => item.status === "atendimento").length), ""),
+          indicador("Resolvidos", String(suporteItens.filter((item) => item.status === "resolvido").length), ""),
+        );
+      }
+    }
     if (!destino) return;
     const busca = document.querySelector("#busca-suporte")?.value.trim().toLowerCase() || "";
     const situacao = document.querySelector("#filtro-suporte")?.value || "";
@@ -1653,4 +2236,6 @@ export async function iniciarAdmin(loja) {
   memoria.consultaContas = leituraInicial === "ok" ? "ok" : leituraInicial === "erro" ? "erro" : "parcial";
   memoria.avisoContas = avisoListaContas(memoria.nivel);
   pintarTudo();
+  status.classList.remove("aviso-carregando");
+  if (status.textContent === "Carregando o painel.") aviso(status, "");
 }

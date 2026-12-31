@@ -1,0 +1,87 @@
+name: Publicar GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências de teste
+        run: npm ci
+
+      - name: Executar testes obrigatórios
+        run: node scripts/testes-obrigatorios.mjs
+
+  publicar:
+    needs: testes
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências de teste
+        run: npm ci
+
+      - name: Impedir publicação de candidata RC
+        run: |
+          node -e "const v=require('./version.json'); if(String(v.versao).includes('-rc.')) { console.error('versão RC não pode ser publicada como release oficial'); process.exit(1);} console.log(v.versao);"
+
+      - name: Preparar versão da publicação
+        env:
+          PUBLICACAO_AMBIENTE: producao
+        run: node scripts/preparar-publicacao.mjs
+
+      - name: Conferir carimbo da publicação
+        run: |
+          node -e "const v=require('./version.json'); if(v.ambiente!=='producao'||!v.publicadoEm||!v.commit||!String(v.buildId).includes(v.commit.slice(0,12))||v.buildId===v.versao) process.exit(1); console.log(v.versao, v.buildId, v.ambiente);"
+
+      - name: Montar artefato público
+        run: node scripts/montar-artefato.mjs
+
+      - name: Verificar artefato público
+        run: node scripts/verificar-artefato.mjs
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4

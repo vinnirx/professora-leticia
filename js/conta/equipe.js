@@ -1,5 +1,5 @@
-import { administra, rotuloPapel } from "./papeis.js";
-import { aviso, quando } from "./avisos.js";
+import { administra, rotuloPapel } from "./papeis.js?b=3.0.0";
+import { aviso, quando } from "./avisos.js?b=3.0.0";
 
 function coroa() {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -167,6 +167,41 @@ export function prepararEquipe(loja, memoria, dados, aoMudar) {
       if (linha.resultado === "sucesso" && !concessoes.has(linha.afetado)) concessoes.set(linha.afetado, linha);
     });
     const membros = membrosDaEquipe(memoria.contas);
+    const matriz = document.querySelector("#matriz-permissoes");
+    if (matriz) {
+      const tabela = document.createElement("table");
+      tabela.className = "tabela-admin tabela-pedidos";
+      const cabeca = document.createElement("tr");
+      ["Perfil", "Consulta", "Criação", "Edição", "Exclusão", "Financeiro"].forEach((rotulo) => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = rotulo;
+        cabeca.append(th);
+      });
+      const thead = document.createElement("thead");
+      thead.append(cabeca);
+      const corpo = document.createElement("tbody");
+      membros.forEach((conta) => {
+        const tr = document.createElement("tr");
+        const financeiro = conta.papel === "owner" || conta.papel === "super_admin" || conta.acesso_financeiro === true
+          ? "Concedido"
+          : conta.acesso_financeiro === false ? "Sem acesso" : "Não disponível";
+        ["Perfil", "Consulta", "Criação", "Edição", "Exclusão", "Financeiro"].forEach((rotulo, indice) => {
+          const td = document.createElement("td");
+          td.dataset.rotulo = rotulo;
+          td.textContent = indice === 0
+            ? `${conta.nome || "Sem nome"} · ${rotuloPapel(conta.papel)}`
+            : indice === 5 ? financeiro : "Conforme o papel atual";
+          tr.append(td);
+        });
+        corpo.append(tr);
+      });
+      tabela.append(thead, corpo);
+      const nota = document.createElement("p");
+      nota.className = "texto-secao";
+      nota.textContent = "Esta matriz só descreve o acesso já concedido. Nenhum privilégio foi alterado.";
+      matriz.replaceChildren(nota, tabela);
+    }
     lista.replaceChildren();
     if (!membros.length) {
       const vazioEquipe = document.createElement("p");

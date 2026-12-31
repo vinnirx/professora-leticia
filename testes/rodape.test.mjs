@@ -50,7 +50,8 @@ paginas.forEach(([pagina, prefixo]) => {
     assert.doesNotMatch(rodapeHtml, /CPF ou CNPJ|endereço comercial/);
     return;
   }
-  assert.match(rodapeHtml, /Copyright © 2027 Inclusão no Cotidiano\./);
+  if (pagina === "gerenciar/index.html") assert.match(rodapeHtml, /Copyright © <span data-ano-atual>2026<\/span> Inclusão no Cotidiano\./);
+  else assert.match(rodapeHtml, /Copyright © 2027 Inclusão no Cotidiano\./);
   assert.match(rodapeHtml, /Todos os direitos reservados\./);
   assert.doesNotMatch(rodapeHtml, /CPF ou CNPJ|endereço comercial/);
 });

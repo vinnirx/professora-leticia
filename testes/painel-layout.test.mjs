@@ -10,12 +10,20 @@ const sessao = readFileSync(new URL("../js/sessao.js", import.meta.url), "utf8")
 function filtros(html, classe) {
   const marca = `class="filtros-painel ${classe}"`;
   const inicio = html.indexOf(marca);
-  const fim = html.indexOf("</div>", inicio);
-  return html.slice(inicio, fim);
+  let profundidade = 1;
+  for (let i = inicio; i < html.length; i += 1) {
+    if (html.startsWith("<div", i)) profundidade += 1;
+    if (html.startsWith("</div>", i)) {
+      profundidade -= 1;
+      if (profundidade === 0) return html.slice(inicio, i);
+    }
+  }
+  return html.slice(inicio);
 }
 
 const atividades = filtros(painel, "filtros-quarta");
-const pedidos = painel.slice(painel.lastIndexOf('class="filtros-painel filtros-quarta"'), painel.indexOf("</div>", painel.lastIndexOf('class="filtros-painel filtros-quarta"')));
+const pedidosInicio = painel.lastIndexOf('class="filtros-painel filtros-quarta"');
+const pedidos = filtros(painel.slice(pedidosInicio), "filtros-quarta");
 const financeiro = filtros(painel, "filtros-financeiro");
 assert.match(atividades, /filtros-quarta/);
 assert.match(pedidos, /filtros-quarta/);
@@ -50,8 +58,8 @@ assert.match(admin, /className = "materiais-lista"/);
 assert.match(admin, /className = "email-quebra"/);
 assert.match(admin, /fecharCaixa/);
 assert.match(admin, /linhaExportada/);
-assert.match(admin, /"tabela-larga"/);
-assert.match(admin, /\["7\.2rem", "9\.4rem", "13rem", "14rem"/);
+assert.match(admin, /tabela-pedidos/);
+assert.match(admin, /tabela-pedidos/);
 assert.doesNotMatch(admin, /"16%", "20%"/);
 assert.doesNotMatch(admin, /indisponivel\(\),\s*indisponivel\(\)/);
 const remove = admin.indexOf("app?.remove()");

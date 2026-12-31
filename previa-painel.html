@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prévia do painel — Inclusão no Cotidiano</title>
+    <link rel="stylesheet" href="css/styles.css?v=129&b=3.0.0-rc.1" />
+    <link rel="stylesheet" href="css/conta.css?v=17&b=3.0.0-rc.1" />
+    <link rel="stylesheet" href="css/painel.css?v=36&b=3.0.0-rc.1" />
+    <script src="js/ano-rodape.js?v=1&b=3.0.0-rc.1"></script>
+  </head>
+  <body data-pagina="admin">
+    <main class="painel">
+      <p class="aviso-conta" role="status">Prévia local. Os indicadores usam a leitura de 30/12/2026. As linhas marcadas como exemplo visual são fictícias e servem só para conferir o layout. Não são clientes, e-mails nem pedidos reais.</p>
+      <div id="painel-app" class="liberado">
+        <div class="painel-topo">
+          <div>
+            <p class="painel-olho">Inclusão no Cotidiano</p>
+            <h1>Painel da loja</h1>
+            <p class="painel-conta"><a href="minha-conta/">Minha conta e compras</a></p>
+          </div>
+        </div>
+        <div class="painel-moldura">
+          <nav class="menu-painel" aria-label="Áreas do painel">
+            <p class="menu-grupo">Gerenciamento</p>
+            <button type="button" data-secao="visao" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.8V20h11V9.8"/><path d="M10 20v-5h4v5"/></svg>Visão geral</button>
+            <button type="button" data-secao="atividades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.5L18 7v13.5H7Z"/><path d="M14.5 3.5V7H18M9.5 12h6M9.5 16h4"/></svg>Atividades</button>
+            <button type="button" data-secao="arquivos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7Z"/><path d="M14 3.5V7.5h4M9.5 13h6M9.5 16.5h4"/></svg>Arquivos PDF</button>
+            <p class="menu-grupo">Comercial</p>
+            <button type="button" data-secao="pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8h11l-.8 11.5H7.3L6.5 8Z"/><path d="M9 8V6.2a3 3 0 0 1 6 0V8"/></svg>Pedidos</button>
+            <button type="button" data-secao="financeiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5V5.5M4 18.5h16"/><path d="m7 14 3.2-4 3 2.2 4.3-6"/></svg>Financeiro</button>
+            <button type="button" data-secao="clientes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="2.6"/><circle cx="16.2" cy="9" r="2.1"/><path d="M4.2 18.8c.5-2.5 2.4-3.9 4.8-3.9s4.3 1.4 4.8 3.9"/><path d="M14.2 15.4c1.4-.2 2.8.4 3.6 1.7"/></svg>Clientes</button>
+            <button type="button" data-secao="relatorios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5V9.5M10 19.5V5.5M15 19.5v-7M20 19.5V8"/></svg>Relatórios</button>
+            <p class="menu-grupo">Administração</p>
+            <button type="button" data-secao="suporte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v8.2H8.2L5 17.8V6.5Z"/></svg>Suporte</button>
+            <button type="button" data-secao="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.8 1.7 4.3 4.6.4-3.5 2.9 1.1 4.5L12 13.6 8.1 15.9l1.1-4.5L5.7 8.5l4.6-.4Z"/></svg>Equipe e permissões</button>
+            <button type="button" data-secao="configuracoes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.6v2.1M12 18.3v2.1M3.6 12h2.1M18.3 12h2.1M6.1 6.1l1.5 1.5M16.4 16.4l1.5 1.5M17.9 6.1l-1.5 1.5M7.6 16.4l-1.5 1.5"/></svg>Configurações</button>
+          </nav>
+          <div class="painel-conteudo">
+            <section class="admin-bloco" data-painel="visao">
+              <div class="secao-cabeca"><div><h2>Visão geral</h2><p class="texto-secao">Um código com várias atividades conta um pedido. A leitura de hoje encontrou 5 linhas pagas e 4 vendas.</p></div></div>
+              <div class="filtros-periodo periodo-aberto" role="group" aria-label="Período da visão geral">
+                <button class="filtro" type="button" aria-pressed="false">Hoje</button>
+                <button class="filtro" type="button" aria-pressed="false">Últimos 7 dias</button>
+                <button class="filtro" type="button" aria-pressed="false">Últimos 30 dias</button>
+                <button class="filtro" type="button" aria-pressed="false">Mês atual</button>
+                <button class="filtro" type="button" aria-pressed="false">Mês anterior</button>
+                <button class="filtro" type="button" aria-pressed="true">Todo o período</button>
+                <div class="campos-periodo">
+                <label>De <input type="date" /></label>
+                <label>Até <input type="date" /></label>
+                </div>
+              </div>
+              <p class="texto-secao nota-periodo">Todo o período não usa os campos de data como filtro.</p>
+              <div class="indicadores indicadores-principais" id="indicadores-visao">
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Receita bruta</span><strong>R$ 30,50</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Receita líquida</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Pedidos pagos</span><strong>4</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Aguardando pagamento</span><strong>7</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Pedidos cancelados</span><strong>3</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Pedidos estornados</span><strong>0</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Ticket médio</span><strong>R$ 7,63</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Clientes cadastrados</span><strong>8</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Atividades publicadas</span><strong>5</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Chamados pendentes</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+              </div>
+              <div class="grade-graficos">
+                <section class="grafico-situacao"><h3>Evolução das vendas</h3><p class="texto-secao">O gráfico diário aparece depois de entrar, com os pedidos já carregados.</p></section>
+                <section class="grafico-situacao"><h3>Evolução do faturamento</h3><p class="texto-secao">Usa o valor histórico dos pedidos pagos. Nada é estimado.</p></section>
+                <section class="grafico-situacao"><h3>Atividades mais vendidas</h3><p class="texto-secao">Conta materiais pagos, não pedidos. O ranking aparece depois de entrar.</p></section>
+                <section class="grafico-situacao"><h3>Evolução de novos clientes</h3><p class="texto-secao">Não disponível sem a data de cadastro da consulta autorizada.</p></section>
+              </div>
+              <section class="grafico-situacao">
+                <h3>Situação dos pedidos</h3>
+                <p class="texto-secao">Todo o período, com a mesma regra de agrupamento do painel.</p>
+                <div class="grafico-situacao-lista">
+                  <div class="grafico-situacao-linha grafico-ok"><span>Pagos</span><span class="grafico-situacao-trilho"><span class="grafico-situacao-barra" style="width:57%"></span></span><strong>4</strong></div>
+                  <div class="grafico-situacao-linha grafico-espera"><span>Aguardando</span><span class="grafico-situacao-trilho"><span class="grafico-situacao-barra" style="width:100%"></span></span><strong>7</strong></div>
+                  <div class="grafico-situacao-linha grafico-neutro"><span>Cancelados</span><span class="grafico-situacao-trilho"><span class="grafico-situacao-barra" style="width:43%"></span></span><strong>3</strong></div>
+                </div>
+              </section>
+              <div class="atalhos-painel">
+                <button class="botao botao-secundario" type="button" data-atalho="atividades">Nova atividade</button>
+                <button class="botao botao-secundario" type="button" data-atalho="pedidos">Ver pedidos</button>
+                <button class="botao botao-secundario" type="button" data-atalho="suporte">Suporte</button>
+              </div>
+              <div class="secao-cabeca"><div><h3>Últimos pedidos</h3><p class="texto-secao">A lista com código e cliente aparece depois de entrar.</p></div></div>
+            </section>
+
+            <section class="admin-bloco" data-painel="atividades" hidden>
+              <div class="secao-cabeca">
+                <div><h2>Atividades</h2><p class="texto-secao">5 atividades ativas na leitura de hoje. A lista com capa aparece depois de entrar.</p></div>
+                <div class="acoes-cabeca"><button class="botao" type="button">Nova atividade</button></div>
+              </div>
+              <div class="acoes" role="tablist" aria-label="Situação das atividades">
+                <button class="botao" type="button" aria-selected="true">Publicadas</button>
+                <button class="botao botao-secundario" type="button" aria-selected="false">Rascunhos</button>
+              </div>
+              <p class="texto-secao">5 publicadas · quantidade de rascunhos não disponível nesta prévia.</p>
+              <div class="filtros-painel filtros-atividades">
+                <label>Buscar pelo título <input type="search" /></label>
+                <label>Categoria <select><option>Todas</option></select></label>
+                <label>Ordenar <select><option>Título</option><option>Preço</option><option>Vendas</option><option>Data</option></select></label>
+              </div>
+              <p class="texto-secao">Criação e última atualização: Não disponível.</p>
+              <article class="cartao-atividade">
+                <div class="miniatura-capa">Capa</div>
+                <div class="dados-atividade">
+                  <h3>Atividade de exemplo visual</h3>
+                  <p class="texto-secao">Exemplo fictício, não é uma atividade real.</p>
+                  <p>Categoria de exemplo · R$ 0,00</p>
+                  <p class="detalhe-atividade">1 venda paga · publicação 30/12/2026</p>
+                  <span class="selo-publicacao">Publicada</span>
+                </div>
+                <div class="acoes-atividade">
+                  <button class="botao botao-secundario" type="button">Editar</button>
+                  <button class="botao botao-secundario botao-icone" type="button" aria-label="Mais ações">⋯</button>
+                </div>
+              </article>
+            </section>
+
+            <section class="admin-bloco" data-painel="arquivos" hidden>
+              <div class="secao-cabeca"><div><h2>Arquivos PDF</h2><p class="texto-secao">O arquivo continua no espaço privado. Páginas: Não disponível. O tamanho aparece quando o armazenamento informar. Nenhum arquivo antigo é apagado.</p></div></div>
+              <article class="cartao-pdf">
+                <div class="icone-pdf" aria-hidden="true">PDF</div>
+                <div class="cartao-pdf-dados">
+                  <h3>Arquivo da atividade</h3>
+                  <p class="cartao-pdf-arquivo">O nome do arquivo aparece depois de entrar.</p>
+                  <p class="cartao-pdf-meta"><span>Atualização: Não disponível nesta prévia</span> <span class="etiqueta etiqueta-ok">Privado</span></p>
+                  <p class="cartao-pdf-meta">Tamanho Não disponível · páginas Não disponível · Versão atual</p>
+                </div>
+                <div class="acoes-pdf">
+                  <button class="botao botao-secundario" type="button">Visualizar</button>
+                  <button class="botao botao-secundario" type="button">Baixar</button>
+                  <button class="botao botao-secundario" type="button">Substituir PDF</button>
+                </div>
+              </article>
+            </section>
+
+            <section class="admin-bloco" data-painel="pedidos" hidden>
+              <div class="secao-cabeca"><div><h2>Pedidos</h2><p class="texto-secao">A liberação do material segue a confirmação já gravada. O Pix automático ainda não está liberado em produção.</p></div></div>
+              <div class="filtros-painel filtros-quarta">
+                <label>Buscar <input type="search" placeholder="Nome, e-mail ou código" /></label>
+                <label>Situação <select><option>Todas</option><option>Pago</option><option>Aguardando</option><option>Cancelado</option><option>Estornado</option></select></label>
+                <label>De <input type="date" /></label>
+                <label>Até <input type="date" /></label>
+                <button class="botao botao-secundario" type="button">Limpar filtros</button>
+              </div>
+              <p><span class="etiqueta etiqueta-ok">Pago</span> <span class="etiqueta etiqueta-espera">Aguardando</span> <span class="etiqueta etiqueta-cancelado">Cancelado</span> <span class="etiqueta etiqueta-estorno">Estornado</span></p>
+              <div class="tabela-rolagem">
+                <table class="tabela-admin tabela-pedidos">
+                  <thead><tr><th>Data</th><th>Pedido</th><th>Cliente</th><th>Materiais</th><th>Valor</th><th>Status</th><th>Origem</th><th>Asaas</th><th>Ações</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="sem-quebra" data-rotulo="Data">30/12/2026, 12:00</td>
+                      <td class="sem-quebra" data-rotulo="Pedido">EXEMPLO-01</td>
+                      <td data-rotulo="Cliente"><div class="pessoa"><strong>Cliente de exemplo</strong><span class="email-quebra" title="cliente.exemplo@email.invalido">cliente.exemplo@email.invalido</span></div></td>
+                      <td data-rotulo="Materiais">Material de exemplo</td>
+                      <td class="numero" data-rotulo="Valor">R$ 0,00</td>
+                      <td data-rotulo="Status"><span class="etiqueta etiqueta-ok">Pago</span></td>
+                      <td data-rotulo="Origem">Exemplo visual</td>
+                      <td data-rotulo="Asaas">Não disponível</td>
+                      <td data-rotulo="Ações"><button class="botao botao-secundario" type="button">Ver</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="texto-secao">A linha acima é um exemplo visual fictício, não um pedido real.</p>
+            </section>
+
+            <section class="admin-bloco" data-painel="financeiro" hidden>
+              <div class="secao-cabeca"><div><h2>Financeiro</h2><p class="texto-secao">Receita bruta lida: R$ 30,50. Receita líquida e taxas: Não disponível, porque esta prévia não consultou as tarifas gravadas. Nada foi estimado.</p></div></div>
+              <div class="filtros-periodo periodo-aberto" role="group" aria-label="Período do financeiro">
+                <button class="filtro" type="button" aria-pressed="false">Hoje</button>
+                <button class="filtro" type="button" aria-pressed="false">Últimos 7 dias</button>
+                <button class="filtro" type="button" aria-pressed="false">Últimos 30 dias</button>
+                <button class="filtro" type="button" aria-pressed="false">Mês atual</button>
+                <button class="filtro" type="button" aria-pressed="false">Mês anterior</button>
+                <button class="filtro" type="button" aria-pressed="true">Todo o período</button>
+              </div>
+              <div class="filtros-painel filtros-financeiro">
+                <label class="campo-periodo">Agrupar
+                  <span class="filtros" role="group" aria-label="Agrupar a receita bruta">
+                    <button class="filtro" type="button" aria-pressed="true">Dia</button>
+                    <button class="filtro" type="button" aria-pressed="false">Mês</button>
+                    <button class="filtro" type="button" aria-pressed="false">Ano</button>
+                  </span>
+                </label>
+                <div class="campos-periodo">
+                  <label>De <input type="date" /></label>
+                  <label>Até <input type="date" /></label>
+                </div>
+                <button class="botao botao-secundario" type="button">Exportar CSV</button>
+              </div>
+              <p class="texto-secao nota-periodo">Todo o período não usa os campos de data como filtro.</p>
+              <div class="indicadores indicadores-principais">
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Receita bruta</span><strong>R$ 30,50</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Receita líquida</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Valores recebidos</span><strong>R$ 30,50</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Aguardando pagamento</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+              </div>
+              <div class="indicadores indicadores-apoio">
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Ticket médio</span><strong>R$ 7,63</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Taxas Asaas</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Estornos</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Teste e produção</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+              </div>
+              <p class="nota-financeira">Situação da integração Asaas: Não disponível nesta prévia. Credenciais não são exibidas.</p>
+            </section>
+
+            <section class="admin-bloco" data-painel="clientes" hidden>
+              <div class="secao-cabeca"><div><h2>Clientes</h2><p class="texto-secao">8 contas cadastradas. Nomes e e-mails não entram nesta prévia. Cadastro, confirmação do e-mail e último acesso: Não disponível sem a consulta autorizada.</p></div></div>
+              <div class="filtros-painel">
+                <label class="campo-largo">Buscar <input type="search" placeholder="Nome ou e-mail" /></label>
+                <label>Mostrar <select><option>Todas as contas</option><option>Com compra</option><option>Sem compra</option></select></label>
+                <label>Ordenar <select><option>Nome</option><option>Total gasto</option><option>Pedidos pagos</option></select></label>
+              </div>
+              <div class="tabela-rolagem">
+                <table class="tabela-admin tabela-pedidos">
+                  <thead><tr><th>Nome</th><th>E-mail</th><th>Cadastro</th><th>E-mail confirmado</th><th>Último acesso</th><th class="numero">Pedidos pagos</th><th class="numero">Total gasto</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td data-rotulo="Nome">Cliente de exemplo</td>
+                      <td data-rotulo="E-mail"><span class="email-quebra" title="cliente.exemplo@email.invalido">cliente.exemplo@email.invalido</span></td>
+                      <td data-rotulo="Cadastro">Não disponível</td>
+                      <td data-rotulo="E-mail confirmado"><span class="etiqueta etiqueta-espera">Pendente</span></td>
+                      <td data-rotulo="Último acesso">Não disponível</td>
+                      <td class="numero" data-rotulo="Pedidos pagos">0</td>
+                      <td class="numero" data-rotulo="Total gasto">R$ 0,00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="texto-secao">A linha acima é um exemplo visual fictício, não uma conta real.</p>
+            </section>
+
+            <section class="admin-bloco" data-painel="relatorios" hidden>
+              <div class="secao-cabeca"><div><h2>Relatórios</h2><p class="texto-secao">Vendas pagas: 4. Materiais pagos: 5. Ticket médio: R$ 7,63. Um código com várias atividades conta uma venda.</p></div></div>
+              <div class="filtros-periodo" role="group" aria-label="Período do relatório">
+                <button class="filtro" type="button" aria-pressed="false">Hoje</button>
+                <button class="filtro" type="button" aria-pressed="false">Últimos 7 dias</button>
+                <button class="filtro" type="button" aria-pressed="true">Últimos 30 dias</button>
+                <button class="filtro" type="button" aria-pressed="false">Mês atual</button>
+                <button class="filtro" type="button" aria-pressed="false">Mês anterior</button>
+                <button class="filtro" type="button" aria-pressed="false">Todo o período</button>
+                <div class="campos-periodo">
+                  <label>De <input type="date" /></label>
+                  <label>Até <input type="date" /></label>
+                </div>
+              </div>
+              <div class="indicadores indicadores-principais" id="indicadores-relatorio">
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Pedidos pagos</span><strong>4</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Materiais pagos</span><strong>5</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Ticket médio</span><strong>R$ 7,63</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Aguardando pagamento</span><strong>7</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+              </div>
+              <div class="grade-graficos">
+                <section class="grafico-situacao"><h3>Distribuição dos pedidos</h3><p class="texto-secao">Pagos 4, aguardando 7, cancelados 3, estornados 0.</p></section>
+                <section class="grafico-situacao"><h3>Vendas por categoria</h3><p class="texto-secao">Não disponível quando a atividade não traz categoria.</p></section>
+                <section class="grafico-situacao"><h3>Novos clientes</h3><p class="texto-secao">Não disponível sem a data de cadastro.</p></section>
+              </div>
+              <button class="botao botao-secundario" type="button">Exportar CSV</button>
+            </section>
+
+            <section class="admin-bloco" data-painel="suporte" hidden>
+              <div class="secao-cabeca"><div><h2>Suporte</h2><p class="texto-secao">Chamados abertos, em atendimento e resolvidos: Não disponível nesta prévia sem sessão.</p></div></div>
+              <div class="indicadores indicadores-apoio">
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Chamados abertos</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Em atendimento</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+                <article class="indicador"><span class="indicador-marca indicador-marca-vazia" aria-hidden="true"></span><span>Resolvidos</span><strong class="valor-ausente">Não disponível</strong><span class="indicador-info indicador-info-vazio" aria-hidden="true">Saiba mais</span></article>
+              </div>
+              <div class="filtros-painel filtros-suporte">
+                <label>Buscar <input type="search" placeholder="Cliente, protocolo ou pedido" /></label>
+                <label>Situação <select><option>Todas</option><option>Aberto</option><option>Em atendimento</option><option>Resolvido</option></select></label>
+              </div>
+            </section>
+
+            <section class="admin-bloco" data-painel="equipe" hidden>
+              <div class="secao-cabeca"><div><h2>Equipe e permissões</h2><p class="texto-secao">Os papéis atuais permanecem. A proprietária continua protegida. Nenhum acesso novo foi concedido.</p></div></div>
+              <div class="tabela-rolagem">
+                <table class="tabela-admin tabela-pedidos">
+                  <thead><tr><th>Perfil</th><th>Consulta</th><th>Criação</th><th>Edição</th><th>Exclusão</th><th>Financeiro</th></tr></thead>
+                  <tbody>
+                    <tr><td data-rotulo="Perfil">Proprietária</td><td data-rotulo="Consulta">Conforme o papel atual</td><td data-rotulo="Criação">Conforme o papel atual</td><td data-rotulo="Edição">Conforme o papel atual</td><td data-rotulo="Exclusão">Conforme o papel atual</td><td data-rotulo="Financeiro">Concedido</td></tr>
+                    <tr><td data-rotulo="Perfil">Administrador</td><td data-rotulo="Consulta">Conforme o papel atual</td><td data-rotulo="Criação">Conforme o papel atual</td><td data-rotulo="Edição">Conforme o papel atual</td><td data-rotulo="Exclusão">Conforme o papel atual</td><td data-rotulo="Financeiro">Conforme o acesso já gravado</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="texto-secao">O histórico de auditoria continua restrito à proprietária e só aparece depois de entrar.</p>
+            </section>
+
+            <section class="admin-bloco" data-painel="configuracoes" hidden>
+              <div class="secao-cabeca"><div><h2>Configurações</h2><p class="texto-secao">O que ainda não tem suporte aparece como indisponível. Nenhum segredo é exibido.</p></div></div>
+              <div class="grade-config">
+                <article class="cartao-config"><h3>Informações da loja</h3><p>Não disponível nesta versão.</p></article>
+                <article class="cartao-config"><h3>Pagamentos</h3><p>O Pix automático não está liberado em produção.</p></article>
+                <article class="cartao-config"><h3>Integração Asaas</h3><p>Credenciais não são exibidas.</p></article>
+                <article class="cartao-config"><h3>Atendimento</h3><p>Os chamados continuam no módulo Suporte.</p></article>
+                <article class="cartao-config"><h3>Notificações</h3><p>Não disponível nesta versão.</p></article>
+                <article class="cartao-config"><h3>Segurança</h3><p>A sessão e o segundo fator continuam protegidos.</p></article>
+                <article class="cartao-config"><h3>Preferências do painel</h3><p>Não disponível nesta versão.</p></article>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="rodape">
+      <p>Copyright © <span data-ano-atual>2026</span> Inclusão no Cotidiano.<br />Todos os direitos reservados.</p>
+    </footer>
+    <script>
+      function abrir(nome) {
+        document.querySelectorAll("[data-painel]").forEach((secao) => {
+          secao.hidden = secao.dataset.painel !== nome;
+        });
+        document.querySelectorAll("[data-secao]").forEach((botao) => {
+          if (botao.dataset.secao === nome) botao.setAttribute("aria-current", "page");
+          else botao.removeAttribute("aria-current");
+        });
+      }
+      document.querySelectorAll("[data-secao]").forEach((botao) => {
+        botao.addEventListener("click", () => abrir(botao.dataset.secao));
+      });
+      document.querySelectorAll("[data-atalho]").forEach((botao) => {
+        botao.addEventListener("click", () => abrir(botao.dataset.atalho));
+      });
+    </script>
+  </body>
+</html>

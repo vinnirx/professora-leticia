@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const versao = JSON.parse(readFileSync(new URL("../version.json", import.meta.url), "utf8"));
+const build = readFileSync(new URL("../js/versao-build.js", import.meta.url), "utf8");
+const runtime = readFileSync(new URL("../js/versao.js", import.meta.url), "utf8");
+const painel = readFileSync(new URL("../gerenciar/index.html", import.meta.url), "utf8");
+const loja = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const entrar = readFileSync(new URL("../entrar/index.html", import.meta.url), "utf8");
+const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
+const preparar = readFileSync(new URL("../scripts/preparar-publicacao.mjs", import.meta.url), "utf8");
+
+assert.equal(versao.versao, "3.0.0");
+assert.match(versao.versao, /^\d+\.\d+\.\d+$/);
+assert.equal(versao.buildId, versao.versao);
+assert.equal(versao.ambiente, "preview");
+assert.equal(versao.publicadoEm, null);
+assert.match(build, new RegExp(versao.buildId.replace(/\./g, "\\.")));
+assert.match(runtime, /cache: "no-store"/);
+assert.match(runtime, /pagamentoEmAndamento/);
+assert.match(runtime, /carrinho/);
+assert.doesNotMatch(runtime, /service_role|access_token|ASAAS_API_KEY/);
+assert.match(painel, /data-versao/);
+assert.match(painel, /Informações do sistema/);
+assert.match(painel, /Copiar informações do sistema/);
+assert.match(loja, /data-versao/);
+assert.match(entrar, /data-versao/);
+assert.match(loja, new RegExp(`b=${versao.buildId.replace(/\./g, "\\.")}`));
+assert.match(readFileSync(new URL("../js/conta.js", import.meta.url), "utf8"), /admin\.js\?v=50(?:&b=[^"]+)?/);
+assert.match(painel, /painel\.css\?v=40/);
+assert.match(changelog, /3\.0\.0/);
+assert.match(changelog, /3\.0\.0-rc\.1/);
+assert.match(changelog, /v3\.0\.0/);
+assert.match(workflow, /preparar-publicacao\.mjs/);
+assert.match(workflow, /actions\/deploy-pages/);
+assert.match(workflow, /PUBLICACAO_AMBIENTE: producao/);
+assert.doesNotMatch(workflow, /ASAAS_API_KEY|SERVICE_ROLE|supabase secrets/);
+assert.match(preparar, /GITHUB_SHA/);
+assert.match(preparar, /aplicar-versao\.mjs/);
+assert.match(preparar, /publicadoEm/);
+
+console.log("ok versionamento central");

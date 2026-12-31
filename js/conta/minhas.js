@@ -1,12 +1,12 @@
-import { origemDaImagemPix } from "../imagem-pix.js?v=1";
-import { aviso, moeda, quando } from "./avisos.js";
-import { protocoloVisivel, rotuloSolicitacao } from "../suporte.js?v=1";
-import { acionarSaida } from "./saida.js";
-import { leituraAdministrativa, resumoAdministrativo } from "./apresentacao.js?v=6";
-import { administra } from "./papeis.js";
-import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2";
-import { rota } from "../rotas.js";
-import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js";
+import { origemDaImagemPix } from "../imagem-pix.js?v=1&b=3.0.0";
+import { aviso, moeda, quando } from "./avisos.js?b=3.0.0";
+import { protocoloVisivel, rotuloSolicitacao } from "../suporte.js?v=1&b=3.0.0";
+import { acionarSaida } from "./saida.js?b=3.0.0";
+import { leituraAdministrativa, resumoAdministrativo } from "./apresentacao.js?v=6&b=3.0.0";
+import { administra } from "./papeis.js?b=3.0.0";
+import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2&b=3.0.0";
+import { rota } from "../rotas.js?b=3.0.0";
+import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js?b=3.0.0";
 
 function contato(pedido, motivo) {
   const link = document.createElement("a");
