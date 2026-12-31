@@ -26,9 +26,19 @@ Deno.serve(async (req) => {
   const { data: permitido, error: erroPermissao } = await usuario.rpc("pode_baixar", { atividade });
   if (erroPermissao || permitido !== true) return responder(origem, 403, { ok: false, mensagem: "Este material ainda não está liberado." });
 
-  const { data: cadastro, error: erroCadastro } = await usuario.from("atividades").select("arquivo").eq("id", atividade).maybeSingle();
-  const nome = String(cadastro?.arquivo || "");
-  if (erroCadastro || !/^[A-Za-z0-9._-]{1,180}$/.test(nome)) {
+  let nome = "";
+  const { data: nomeRpc, error: erroArquivo } = await usuario.rpc("arquivo_para_download", { atividade });
+  if (!erroArquivo) {
+    nome = String(nomeRpc || "");
+  } else if (/could not find the function|schema cache|does not exist|PGRST202/i.test(String(erroArquivo.message || ""))) {
+    // Compatível com a função publicada na 3.1.1 enquanto a migration ainda não estiver no ar.
+    const { data: cadastro, error: erroCadastro } = await usuario.from("atividades").select("arquivo").eq("id", atividade).maybeSingle();
+    if (erroCadastro) return responder(origem, 404, { ok: false, mensagem: "Arquivo não encontrado." });
+    nome = String(cadastro?.arquivo || "");
+  } else {
+    return responder(origem, 404, { ok: false, mensagem: "Arquivo não encontrado." });
+  }
+  if (!/^[A-Za-z0-9._-]{1,180}$/.test(nome)) {
     return responder(origem, 404, { ok: false, mensagem: "Arquivo não encontrado." });
   }
 
