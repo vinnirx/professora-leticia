@@ -1,7 +1,8 @@
 -- NÃO APLICAR em produção sem autorização específica.
 -- Remove as funções novas de preservação do acervo.
 -- Restaura a exclusão física da 3.1.1 para atividade sem venda.
--- Não recria cadastros, não apaga pedido, PDF, capa nem direito.
+-- Não recria cadastros, não apaga pedido, pagamento, direito, PDF nem capa.
+-- Pedidos, pagamentos e direitos criados depois da publicação permanecem.
 
 drop function if exists public.materiais_adquiridos();
 drop function if exists public.arquivo_para_download(text);
