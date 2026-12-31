@@ -33,6 +33,7 @@ assert.doesNotMatch(sql, /service_role_key|ASAAS_API_KEY|sb_secret/i);
 const download = readFileSync(new URL("../supabase/functions/link-download/index.ts", import.meta.url), "utf8");
 assert.match(download, /createSignedUrl\(`\$\{atividade\}\/\$\{nome\}`, 120\)/);
 assert.match(download, /pode_baixar/);
+assert.match(download, /arquivo_para_download/);
 
 const webhook = readFileSync(new URL("../supabase/functions/webhook-asaas/index.ts", import.meta.url), "utf8");
 assert.match(webhook, /asaas-access-token/);

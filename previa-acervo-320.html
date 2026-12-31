@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prévia 3.2.0 — Arquivar e Republicar</title>
+    <link rel="stylesheet" href="css/styles.css?v=129&b=3.1.1" />
+    <link rel="stylesheet" href="css/conta.css?v=22&b=3.1.1" />
+    <link rel="stylesheet" href="css/painel.css?v=40&b=3.1.1" />
+  </head>
+  <body data-pagina="admin">
+    <main class="painel">
+      <p class="aviso-conta" role="status">Prévia local 3.2.0. Os títulos abaixo são exemplos visuais. Não há sessão real, exclusão nem alteração de produção.</p>
+      <div class="painel-moldura">
+        <div class="painel-conteudo">
+          <section class="admin-bloco">
+            <div class="secao-cabeca">
+              <div>
+                <h1>Atividades</h1>
+                <p class="texto-secao">Busque, filtre e ordene. Arquivar tira a atividade da loja e preserva os materiais de quem já comprou.</p>
+              </div>
+            </div>
+            <div class="acoes" role="tablist" aria-label="Situação das atividades">
+              <button class="botao" type="button" data-situacao="publicadas" aria-selected="true">Publicadas</button>
+              <button class="botao botao-secundario" type="button" data-situacao="arquivadas" aria-selected="false">Arquivadas</button>
+              <button class="botao botao-secundario" type="button" data-situacao="rascunhos" aria-selected="false">Rascunhos</button>
+            </div>
+            <div class="lista-atividades-simples" id="lista-previa"></div>
+          </section>
+        </div>
+      </div>
+      <p><a href="previa-3-2-0-indice.html">Voltar ao índice da prévia</a></p>
+    </main>
+    <script>
+      const itens = [
+        { id: "publicada", titulo: "Situações-Problema de Adição com Apoio Visual: Resultados até 20", meta: "Matemática · R$ 9,90", capa: "img/capa-adicao.png", arquivada: false },
+        { id: "arquivada", titulo: "Infográfico: Células e Tipos de Células", meta: "Ciências · R$ 5,00", capa: "img/capa-celulas.jpg", arquivada: true },
+      ];
+      let situacao = "publicadas";
+      const lista = document.querySelector("#lista-previa");
+      function pintar() {
+        const visiveis = itens.filter((item) => situacao === "arquivadas" ? item.arquivada : !item.arquivada);
+        lista.replaceChildren();
+        if (!visiveis.length) {
+          const vazio = document.createElement("p");
+          vazio.textContent = situacao === "arquivadas" ? "Nenhuma atividade arquivada." : "Nenhuma atividade com esse filtro.";
+          lista.append(vazio);
+          return;
+        }
+        visiveis.forEach((item) => {
+          const artigo = document.createElement("article");
+          artigo.className = "cartao-atividade";
+          const figura = document.createElement("img");
+          figura.className = "miniatura-capa";
+          figura.src = item.capa;
+          figura.alt = "Capa de " + item.titulo;
+          const info = document.createElement("div");
+          info.className = "dados-atividade";
+          const titulo = document.createElement("h3");
+          titulo.textContent = item.titulo;
+          const meta = document.createElement("p");
+          meta.textContent = item.meta + (item.arquivada ? " · Arquivada" : "");
+          info.append(titulo, meta);
+          const acoes = document.createElement("div");
+          acoes.className = "acoes-atividade";
+          const botao = document.createElement("button");
+          botao.className = "botao botao-secundario";
+          botao.type = "button";
+          botao.textContent = item.arquivada ? "Republicar atividade" : "Arquivar atividade";
+          acoes.append(botao);
+          artigo.append(figura, info, acoes);
+          lista.append(artigo);
+        });
+      }
+      document.querySelectorAll("[data-situacao]").forEach((botao) => {
+        botao.addEventListener("click", () => {
+          situacao = botao.dataset.situacao;
+          document.querySelectorAll("[data-situacao]").forEach((outro) => {
+            outro.setAttribute("aria-selected", outro === botao ? "true" : "false");
+            outro.className = outro === botao ? "botao" : "botao botao-secundario";
+          });
+          pintar();
+        });
+      });
+      pintar();
+    </script>
+  </body>
+</html>

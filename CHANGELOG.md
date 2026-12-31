@@ -6,6 +6,31 @@ A fonte única da versão em execução é `version.json`.
 A versão oficial publicada passa a ser `3.1.1`. A tag correspondente é `v3.1.1`.
 A baseline de rollback da produção é a `3.1.0`, tag `v3.1.0`, commit `ef2436bc8fe8727c5e66baff99d6010f81bab82b`.
 
+## Candidata local 3.2.0 — preservação do acervo
+
+Ainda não publicada. Preparada na branch `feature/3.2.0-preservacao-acervo` a partir da 3.1.1.
+
+### Alterações
+
+- A ação Excluir da lista de atividades passa a ser Arquivar atividade.
+- A aba Arquivadas permite republicar a atividade.
+- A biblioteca lê os materiais adquiridos mesmo quando a atividade está arquivada.
+- O download usa `arquivo_para_download` e mantém fallback para a leitura da 3.1.1.
+- A exclusão física de cadastro fica bloqueada.
+- Pedidos, pagamentos, direitos, PDF e capa permanecem.
+
+### Preservado
+
+- Fundo creme, Central de Ajuda, formulários, versão única no rodapé e prazo de 7 dias da 3.1.1.
+- Painel administrativo 3.0, autenticação, Pix, webhook e RLS da vitrine.
+
+### Pendências
+
+- A migration `supabase/migracao-preservar-acervo.sql` não foi aplicada em produção.
+- As capas antigas estão vazias no cadastro e ausentes do bucket público `capas`.
+- O cadastro `adicao-50` não está mais na tabela `atividades`; o PDF permanece no Storage.
+- A 3.2.0 não será publicada sem nova autorização.
+
 ## 3.1.1 — 2026-12-31
 
 Publicação oficial do fundo creme, da nova Central de Ajuda e dos ajustes institucionais aprovados.

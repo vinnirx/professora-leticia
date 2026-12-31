@@ -399,6 +399,7 @@ assert.doesNotMatch(reverter.replace(/--.*$/gm, ""), /editar_atividade|delete fr
 
 const download = readFileSync(new URL("../supabase/functions/link-download/index.ts", import.meta.url), "utf8");
 assert.match(download, /pode_baixar/);
+assert.match(download, /arquivo_para_download/);
 assert.match(download, /createSignedUrl\(`\$\{atividade\}\/\$\{nome\}`, 120\)/);
 
 const novaCompleta = {
