@@ -1,5 +1,5 @@
-import { agruparPorCodigo } from "./retomada.js?b=3.1.0";
-import { administra, rotuloPapel } from "./papeis.js?b=3.1.0";
+import { agruparPorCodigo } from "./retomada.js?b=3.1.1";
+import { administra, rotuloPapel } from "./papeis.js?b=3.1.1";
 
 export function inicialDoNome(nome) {
   const letra = String(nome || "").trim().charAt(0);

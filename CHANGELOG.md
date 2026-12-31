@@ -3,8 +3,37 @@
 O versionamento segue Semantic Versioning (`MAJOR.MINOR.PATCH`).
 A fonte única da versão em execução é `version.json`.
 
-A versão oficial publicada passa a ser `3.1.0`. A tag correspondente é `v3.1.0`.
-A baseline de rollback permanece a `3.0.0`, tag `v3.0.0`, commit `85ddb1b8d3cad753771e4a10fcf97b21dddf604d`.
+A versão oficial publicada passa a ser `3.1.1`. A tag correspondente é `v3.1.1`.
+A baseline de rollback da produção é a `3.1.0`, tag `v3.1.0`, commit `ef2436bc8fe8727c5e66baff99d6010f81bab82b`.
+
+## 3.1.1 — 2026-12-31
+
+Publicação oficial do fundo creme, da nova Central de Ajuda e dos ajustes institucionais aprovados.
+
+### Alterações
+
+- O fundo principal, o cabeçalho e o rodapé passam a usar o creme suave `#FFF9F0`, centralizado na variável `--fundo`.
+- Os cards de materiais permanecem brancos.
+- O banner principal, o logotipo, os ícones, os botões e a paleta atual foram preservados.
+- Os avisos provisórios de revisão jurídica saíram da interface pública de Termos de uso, Política de privacidade e Cancelamento e reembolso.
+- O card provisório Identificação saiu da página de Cancelamento e reembolso. Os dois cards restantes ficam lado a lado no desktop.
+- A Central de ajuda em Minha conta passa a ocupar a largura disponível, com seis cards de orientação, formulário à esquerda e histórico de protocolos à direita no desktop.
+- Os campos de Minha conta, entrar e criar conta ganharam altura, borda e seletor padronizados. O pedido da solicitação continua opcional e pode ser escolhido entre os pedidos já carregados da conta.
+- A versão duplicada abaixo do conteúdo de Minha conta e das páginas de acesso saiu. O rodapé centralizado permanece como indicador público.
+- A página de Cancelamento e reembolso passa a informar com clareza o prazo legal de 7 dias do direito de arrependimento.
+
+### Pendências internas
+
+- Os textos de Termos de uso, Política de privacidade e Cancelamento e reembolso continuam sem aprovação jurídica. A pendência fica só nesta documentação interna.
+- A identificação legal obrigatória da fornecedora ainda precisa ser disponibilizada em área apropriada, quando a proprietária informar os dados. Nenhum CPF, CNPJ, endereço ou telefone foi inventado.
+- Os direitos do consumidor na política de cancelamento e reembolso foram preservados.
+
+### Preservado
+
+- Painel administrativo 3.0 e o layout dos dez módulos.
+- Funcionalidades, autenticação, Pix, webhook, RLS e PDFs.
+- Produção anterior `3.1.0`, preservada como rollback.
+- Validações autenticadas da Central de Ajuda e da conta continuam pendentes e não foram registradas como concluídas.
 
 ## 3.1.0 — 2026-12-31
 

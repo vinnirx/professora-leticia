@@ -10,25 +10,25 @@ const indice = readFileSync(new URL("../previa-conta-31-indice.html", import.met
 
 assert.match(html, /Materiais digitais/);
 assert.match(html, /Solicitações/);
-assert.match(html, /Identificação/);
+assert.doesNotMatch(html, /Identificação/);
 assert.match(html, /Os materiais comercializados são produtos digitais disponibilizados em PDF/);
 assert.match(html, /direito de arrependimento/);
 assert.match(html, /Central de Ajuda/);
 assert.match(html, /href="\.\.\/ajuda\/"/);
 assert.match(html, /Voltar à loja/);
-assert.match(html, /leitura-aviso/);
-assert.match(html, /Professora Letícia Pimentel de Macedo/);
-assert.match(html, /serão incluídos quando a proprietária informar/);
-assert.doesNotMatch(html, /prazo de 7 dias/);
-assert.doesNotMatch(html, /artigo 49 do Código de Defesa do Consumidor/);
+assert.doesNotMatch(html, /leitura-aviso/);
+assert.doesNotMatch(html, /revisão jurídica/);
+assert.doesNotMatch(html, /serão incluídos quando a proprietária informar/);
+assert.match(html, /prazo de 7 dias/);
+assert.match(html, /artigo 49/);
 assert.match(css, /\.politica-grade/);
 assert.match(css, /\.pagina-politica \.documento/);
 assert.match(css, /@media \(max-width: 720px\)/);
 assert.match(indice, /href="reembolso\/\?vista=desktop"/);
 assert.match(indice, /href="reembolso\/\?vista=celular"/);
 
-assert.match(termos, /leitura-aviso/);
-assert.match(privacidade, /leitura-aviso/);
+assert.doesNotMatch(termos, /leitura-aviso/);
+assert.doesNotMatch(privacidade, /leitura-aviso/);
 assert.match(ajuda, /Preciso de ajuda/);
 
 console.log("ok reembolso 3.1");

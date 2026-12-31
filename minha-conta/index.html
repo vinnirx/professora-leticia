@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; connect-src 'self' https://*.supabase.co http://127.0.0.1:54321 http://localhost:54321 https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self'" />
-    <script src="../js/protecao.js?v=1&b=3.1.0"></script>
+    <script src="../js/protecao.js?v=1&b=3.1.1"></script>
     <title>Minha conta — Inclusão no Cotidiano</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="../css/styles.css?v=129&b=3.1.0" />
-    <link rel="stylesheet" href="../css/conta.css?v=21&b=3.1.0" />
+    <link rel="stylesheet" href="../css/styles.css?v=129&b=3.1.1" />
+    <link rel="stylesheet" href="../css/conta.css?v=22&b=3.1.1" />
   </head>
   <body data-pagina="minhas">
     <a class="skip" href="#conteudo-conta">Ir para o conteúdo</a>
@@ -128,35 +128,85 @@
 
       <button class="botao botao-secundario" id="abrir-ajuda" type="button" hidden>Central de ajuda</button>
       <section id="ajuda-conta" class="ajuda-conta conta-secao" hidden>
-        <h2>Central de ajuda</h2>
-        <div class="ajuda-grade">
-          <article><h3>Downloads</h3><p>O PDF sai por um link temporário, depois do pagamento confirmado.</p></article>
-          <article><h3>Pagamentos</h3><p>O Pix usa o mesmo pedido. Não gere outra cobrança se o pagamento ainda estiver em conferência.</p></article>
-          <article><h3>Acesso à conta</h3><p>Entre com o e-mail da compra. Se a sessão expirar, entre de novo para ver a biblioteca.</p></article>
-          <article><h3>Cancelamento e reembolso</h3><p><a href="../reembolso/">Ler a política de cancelamento e reembolso</a></p></article>
-          <article><h3>Falar com a Letícia</h3><p>Contato oficial: <a href="mailto:leticiapimenteldemacedo@gmail.com">leticiapimenteldemacedo@gmail.com</a></p></article>
-          <article><h3>Termos e privacidade</h3><p><a href="../termos/">Termos de uso</a> · <a href="../privacidade/">Política de privacidade</a></p></article>
+        <div class="conta-secao-topo">
+          <h2>Central de ajuda</h2>
+          <p>Escolha o assunto, envie a mensagem e acompanhe o protocolo nesta página.</p>
         </div>
-        <p>Escolha o assunto e envie a mensagem. Você recebe um protocolo e lê a resposta nesta página.</p>
-        <form id="form-ajuda" class="filtros-ajuda">
-          <label>Assunto
-            <select name="assunto">
-              <option value="pagamento">Problema com pagamento</option>
-              <option value="download">Não consigo baixar meu PDF</option>
-              <option value="acesso">Não consigo acessar a conta</option>
-              <option value="material">Material incorreto ou arquivo com problema</option>
-              <option value="reembolso">Cancelamento ou reembolso</option>
-              <option value="outro">Outro assunto</option>
-            </select>
-          </label>
-          <label>Pedido, se houver <input name="pedido" type="text" maxlength="80" /></label>
-          <label>Mensagem <textarea name="texto" rows="4" required></textarea></label>
-          <button class="botao" type="submit">Enviar pedido de ajuda</button>
-        </form>
-        <p class="aviso-conta" id="ajuda-aviso" role="status"></p>
-        <div id="minhas-solicitacoes"></div>
+        <div class="ajuda-grade">
+          <article>
+            <span class="ajuda-icone icone-verde" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v10"/><path d="m8.2 11.2 3.8 3.8 3.8-3.8"/><path d="M5 18.5h14"/></svg>
+            </span>
+            <h3>Downloads</h3>
+            <p>O PDF sai por um link temporário, depois do pagamento confirmado.</p>
+          </article>
+          <article>
+            <span class="ajuda-icone icone-azul" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="11" rx="1.8"/><path d="M3.5 10h17"/><path d="M7 14.5h3"/></svg>
+            </span>
+            <h3>Pagamentos</h3>
+            <p>O Pix usa o mesmo pedido. Não gere outra cobrança se o pagamento ainda estiver em conferência.</p>
+          </article>
+          <article>
+            <span class="ajuda-icone icone-lilas" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.1"/><path d="M5.5 19.2c.8-3.2 3.3-5 6.5-5s5.7 1.8 6.5 5"/></svg>
+            </span>
+            <h3>Acesso à conta</h3>
+            <p>Entre com o e-mail da compra. Se a sessão expirar, entre de novo para ver a biblioteca.</p>
+          </article>
+          <article>
+            <span class="ajuda-icone icone-coral" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.8V12l2.8 1.8"/></svg>
+            </span>
+            <h3>Cancelamento e reembolso</h3>
+            <p><a href="../reembolso/">Ler a política de cancelamento e reembolso</a></p>
+          </article>
+          <article>
+            <span class="ajuda-icone icone-azul" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5h14A1.5 1.5 0 0 1 20.5 8v7A1.5 1.5 0 0 1 19 16.5H10l-4.2 3.2V16.5H5A1.5 1.5 0 0 1 3.5 15V8A1.5 1.5 0 0 1 5 6.5Z"/></svg>
+            </span>
+            <h3>Falar com a Letícia</h3>
+            <p>Contato oficial: <a class="email-oficial" href="mailto:leticiapimenteldemacedo@gmail.com">leticiapimenteldemacedo@<wbr />gmail.com</a></p>
+          </article>
+          <article>
+            <span class="ajuda-icone icone-verde" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.2L19 8.3V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5Z"/><path d="M14 3.5V8h4.8"/><path d="M9 13h6M9 16.5h4"/></svg>
+            </span>
+            <h3>Termos e privacidade</h3>
+            <p><a href="../termos/">Termos de uso</a> · <a href="../privacidade/">Política de privacidade</a></p>
+          </article>
+        </div>
+        <div class="ajuda-colunas">
+          <section class="ajuda-painel" aria-labelledby="titulo-nova-solicitacao">
+            <h3 id="titulo-nova-solicitacao">Nova solicitação</h3>
+            <form id="form-ajuda" class="filtros-ajuda">
+              <label>Assunto
+                <select name="assunto">
+                  <option value="pagamento">Problema com pagamento</option>
+                  <option value="download">Não consigo baixar meu PDF</option>
+                  <option value="acesso">Não consigo acessar a conta</option>
+                  <option value="material">Material incorreto ou arquivo com problema</option>
+                  <option value="reembolso">Cancelamento ou reembolso</option>
+                  <option value="outro">Outro assunto</option>
+                </select>
+              </label>
+              <label>Pedido, se houver
+                <select name="pedido" id="ajuda-pedido">
+                  <option value="">Nenhum pedido</option>
+                </select>
+              </label>
+              <label>Mensagem <textarea name="texto" rows="5" required></textarea></label>
+              <button class="botao" type="submit">Enviar solicitação</button>
+            </form>
+            <p class="aviso-conta" id="ajuda-aviso" role="status"></p>
+          </section>
+          <section class="ajuda-painel" aria-labelledby="titulo-minhas-solicitacoes">
+            <h3 id="titulo-minhas-solicitacoes">Minhas solicitações</h3>
+            <div id="minhas-solicitacoes"></div>
+            <p class="ajuda-contato">Contato oficial: <a class="email-oficial" href="mailto:leticiapimenteldemacedo@gmail.com">leticiapimenteldemacedo@<wbr />gmail.com</a></p>
+          </section>
+        </div>
       </section>
-      <p class="versao-sistema conta-versao" data-versao></p>
     </main>
     <footer class="rodape">
       <img src="../img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" />
@@ -170,10 +220,10 @@
       <p class="versao-sistema" data-versao></p>
     </footer>
 
-    <script src="../js/vendor/supabase.js?v=1&b=3.1.0"></script>
-    <script type="module" src="../js/sessao.js?v=51&b=3.1.0"></script>
-    <script type="module" src="../js/conta.js?v=80&b=3.1.0"></script>
-    <script src="../js/versao-build.js?b=3.1.0"></script>
-    <script src="../js/versao.js?b=3.1.0"></script>
+    <script src="../js/vendor/supabase.js?v=1&b=3.1.1"></script>
+    <script type="module" src="../js/sessao.js?v=51&b=3.1.1"></script>
+    <script type="module" src="../js/conta.js?v=80&b=3.1.1"></script>
+    <script src="../js/versao-build.js?b=3.1.1"></script>
+    <script src="../js/versao.js?b=3.1.1"></script>
   </body>
 </html>

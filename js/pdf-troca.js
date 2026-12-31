@@ -1,4 +1,4 @@
-import { caminhoPdf } from "./arquivo-seguro.js?b=3.1.0";
+import { caminhoPdf } from "./arquivo-seguro.js?b=3.1.1";
 
 export const LIMITE_PDF = 20 * 1024 * 1024;
 

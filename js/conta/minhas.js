@@ -1,11 +1,11 @@
-import { origemDaImagemPix } from "../imagem-pix.js?v=1&b=3.1.0";
-import { aviso, moeda, quando } from "./avisos.js?b=3.1.0";
-import { protocoloVisivel, rotuloSolicitacao } from "../suporte.js?v=1&b=3.1.0";
-import { acionarSaida } from "./saida.js?b=3.1.0";
-import { administra, rotuloPapel } from "./papeis.js?b=3.1.0";
-import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2&b=3.1.0";
-import { enderecoDeMidia, rota } from "../rotas.js?b=3.1.0";
-import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js?b=3.1.0";
+import { origemDaImagemPix } from "../imagem-pix.js?v=1&b=3.1.1";
+import { aviso, moeda, quando } from "./avisos.js?b=3.1.1";
+import { protocoloVisivel, rotuloSolicitacao } from "../suporte.js?v=1&b=3.1.1";
+import { acionarSaida } from "./saida.js?b=3.1.1";
+import { administra, rotuloPapel } from "./papeis.js?b=3.1.1";
+import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2&b=3.1.1";
+import { enderecoDeMidia, rota } from "../rotas.js?b=3.1.1";
+import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js?b=3.1.1";
 import {
   categoriasDaBiblioteca,
   filtrarBiblioteca,
@@ -16,7 +16,7 @@ import {
   podeAbrirPainel,
   rotuloStatusPedido,
   saudacaoDaConta,
-} from "./biblioteca.js?b=3.1.0";
+} from "./biblioteca.js?b=3.1.1";
 
 function contato(pedido, motivo) {
   const link = document.createElement("a");
@@ -654,6 +654,26 @@ function rotuloStatus(status) {
   return "Aberto";
 }
 
+
+function preencherPedidosAjuda(pedidos) {
+  const campo = document.querySelector("#ajuda-pedido");
+  if (!campo) return;
+  const atual = campo.value;
+  const grupos = agruparPorCodigo(pedidos).filter((pedido) => pedido.txid);
+  campo.replaceChildren();
+  const vazio = document.createElement("option");
+  vazio.value = "";
+  vazio.textContent = "Nenhum pedido";
+  campo.append(vazio);
+  grupos.forEach((pedido) => {
+    const opcao = document.createElement("option");
+    opcao.value = pedido.txid;
+    opcao.textContent = `Pedido ${pedido.txid}`;
+    campo.append(opcao);
+  });
+  if ([...campo.options].some((opcao) => opcao.value === atual)) campo.value = atual;
+}
+
 async function mostrarSolicitacoes(loja) {
   const destino = document.querySelector("#minhas-solicitacoes");
   if (!destino || !loja.listarSolicitacoes) return;
@@ -667,10 +687,17 @@ async function mostrarSolicitacoes(loja) {
     }
     return;
   }
-  if (!resultado.solicitacoes.length) return;
-  const titulo = document.createElement("h3");
-  titulo.textContent = "Seus pedidos de ajuda";
-  destino.append(titulo);
+  if (!resultado.solicitacoes.length) {
+    const vazio = document.createElement("div");
+    vazio.className = "ajuda-vazio";
+    const titulo = document.createElement("p");
+    titulo.textContent = "Nenhuma solicitação ainda";
+    const texto = document.createElement("p");
+    texto.textContent = "Quando você enviar uma mensagem, o protocolo, o status e a resposta da equipe aparecem aqui.";
+    vazio.append(titulo, texto);
+    destino.append(vazio);
+    return;
+  }
   for (const item of resultado.solicitacoes) {
     const artigo = document.createElement("article");
     const cabeca = document.createElement("p");
@@ -772,6 +799,7 @@ export async function iniciarMinhas(loja) {
     if (resultado.ok) {
       aviso(estado, `Pedido de ajuda registrado. Protocolo ${protocoloVisivel(resultado)}. A Letícia responde por aqui.`, true);
       formulario.reset();
+      preencherPedidosAjuda(await loja.meusPedidos());
       liberar();
       await mostrarSolicitacoes(loja);
       return;
@@ -811,6 +839,7 @@ export async function iniciarMinhas(loja) {
     atividades = [];
   }
   const pedidos = await loja.meusPedidos();
+  preencherPedidosAjuda(pedidos);
   const biblioteca = materiaisDaBiblioteca(pedidos, atividades);
   if (!gestao) {
     const numeros = indicadoresCliente(pedidos);
@@ -845,6 +874,10 @@ export async function iniciarMinhas(loja) {
   };
   lista.addEventListener("visibilidade-pedido", pintar);
   pintar();
+  document.querySelector("#nav-conta")?.addEventListener("click", (evento) => {
+    if (evento.target?.dataset?.secao === "ajuda") mostrarSolicitacoes(loja);
+  });
   mostrarSecao(location.hash === "#materiais" ? "biblioteca" : location.hash === "#ajuda" ? "ajuda" : (gestao ? "perfil" : "biblioteca"));
+  if (location.hash === "#ajuda") mostrarSolicitacoes(loja);
   abrirMateriaisPedidos();
 }

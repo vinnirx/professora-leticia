@@ -1,4 +1,5 @@
 :root {
+  --fundo: #FFF9F0;
   --papel: #fffdfb;
   --tinta: #3e5164;
   --folha: #ffffff;
@@ -29,12 +30,17 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--fundo);
+}
+
+html:has(body[data-pagina="admin"]) {
+  background: #F7F8FA;
 }
 
 body {
   margin: 0;
   color: var(--tinta);
-  background: #f7fbff;
+  background: var(--fundo);
   font-family: var(--sans);
   font-size: 1.05rem;
   line-height: 1.55;
@@ -614,14 +620,6 @@ main {
   padding-left: 1.2rem;
 }
 
-.leitura-aviso {
-  margin: 0;
-  padding: 0.9rem 1rem;
-  border-left: 4px solid var(--verde-claro);
-  border-radius: 0 0.9rem 0.9rem 0;
-  background: var(--papel);
-}
-
 .leitura-links {
   display: flex;
   flex-wrap: wrap;
@@ -646,6 +644,7 @@ main {
   flex-direction: column;
   align-items: center;
   text-align: center;
+  background: var(--fundo);
 }
 
 .rodape img {
@@ -869,6 +868,7 @@ main {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.7rem 1.2rem;
+  background: var(--fundo);
 }
 
 .cabecalho .busca {
@@ -1938,6 +1938,7 @@ main {
   border-radius: 1.2rem;
   padding: 0.7rem;
   box-shadow: var(--sombra);
+  background: var(--folha);
 }
 
 .oferta {
@@ -2438,6 +2439,19 @@ a[data-conta]::before {
   color: #5c6e7e;
   font-size: 0.78rem;
   font-weight: 600;
+}
+
+.rodape .versao-sistema {
+  text-align: center;
+}
+
+.email-oficial {
+  display: inline;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .versao-acesso {

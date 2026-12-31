@@ -3,7 +3,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap");
 
 .pagina-institucional {
-  background: #f7fbff;
+  background: var(--fundo);
+}
+
+.pagina-institucional .cabecalho,
+.pagina-institucional .rodape {
+  width: min(58rem, calc(100% - clamp(1.5rem, 5vw, 3rem)));
+  background: var(--fundo);
 }
 
 body.vista-celular.pagina-institucional {
@@ -155,12 +161,17 @@ body.vista-celular.pagina-institucional {
   min-height: 2.75rem;
 }
 
-.pagina-institucional .leitura-aviso {
-  margin-top: 0.4rem;
+.pagina-institucional .leitura-links {
+  margin-top: 1.1rem;
 }
 
-.pagina-institucional .leitura-links {
-  margin-top: 0.9rem;
+.pagina-termos .institucional-grade {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pagina-reembolso .politica-grade,
+.pagina-reembolso .institucional-grade {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* Compatibilidade com a política de reembolso já aprovada. */
@@ -252,7 +263,10 @@ body.vista-celular.pagina-institucional {
 
 @media (max-width: 720px) {
   .institucional-grade,
-  .politica-grade { grid-template-columns: 1fr; }
+  .politica-grade,
+  .pagina-termos .institucional-grade,
+  .pagina-reembolso .politica-grade,
+  .pagina-reembolso .institucional-grade { grid-template-columns: 1fr; }
   .ajuda-acoes,
   .institucional-destaque,
   .institucional-acao,
@@ -264,7 +278,9 @@ body.vista-celular.pagina-institucional {
 
 @media (max-width: 412px) {
   .pagina-institucional .documento,
-  .pagina-politica .documento {
+  .pagina-politica .documento,
+  .pagina-institucional .cabecalho,
+  .pagina-institucional .rodape {
     width: calc(100% - 1.25rem);
   }
 
@@ -276,4 +292,13 @@ body.vista-celular.pagina-institucional {
   .politica-acao {
     padding: 0.95rem 0.9rem 1rem;
   }
+}
+
+.email-oficial {
+  display: inline;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }

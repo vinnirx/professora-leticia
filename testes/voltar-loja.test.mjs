@@ -33,7 +33,7 @@ paginas.forEach((pagina, indice) => {
   assert.match(html, /voltar-loja\.js\?v=1/);
   assert.match(html, /styles\.css\?v=129/);
   assert.match(html, /class="conta documento"/);
-  assert.match(html, /leitura-aviso/);
+  assert.doesNotMatch(html, /leitura-aviso/);
   assert.match(html, new RegExp(textos[indice]));
   assert.equal(html.includes("href=\"https://"), false);
 });

@@ -50,7 +50,9 @@ paginas.forEach(([nome, html, tema]) => {
   assert.match(css, /Nunito/, nome);
   assert.match(html, /Copyright © 2027 Inclusão no Cotidiano/, nome);
   assert.equal(html.includes('href="https://'), false, nome);
-  if (nome !== "reembolso/index.html") assert.doesNotMatch(html, /Identificação/, nome);
+  assert.doesNotMatch(html, /Identificação/, nome);
+  assert.doesNotMatch(html, /leitura-aviso/, nome);
+  assert.doesNotMatch(html, /revisão jurídica/, nome);
 });
 
 assert.match(ajuda, /Pagamentos/);
@@ -73,7 +75,6 @@ assert.match(termos, /Acesso/);
 assert.match(termos, /A loja vende materiais pedagógicos digitais em PDF/);
 assert.match(termos, /não deve ser republicado nem redistribuído/);
 assert.match(termos, /continua protegido pela conta de quem comprou/);
-assert.match(termos, /leitura-aviso/);
 assert.match(termos, /institucional\.js\?v=1/);
 assert.doesNotMatch(termos, /Esta proposta organiza/);
 assert.doesNotMatch(termos, /Responsabilidades da conta/);
@@ -83,19 +84,19 @@ assert.match(privacidade, /Quem consulta/);
 assert.match(privacidade, /A conta guarda o nome e o e-mail necessários/);
 assert.match(privacidade, /A senha não fica no site/);
 assert.match(privacidade, /Um cliente não vê os dados de outra pessoa/);
-assert.match(privacidade, /leitura-aviso/);
 assert.match(privacidade, /institucional\.js\?v=1/);
 assert.doesNotMatch(privacidade, /Bases legais aplicáveis|Direitos previstos na LGPD|Esta proposta descreve/);
 assert.doesNotMatch(privacidade, /criptografia de ponta|prazo de 5 anos|certificação ISO|us-west-2|96187/i);
 
 assert.match(reembolso, /Materiais digitais/);
 assert.match(reembolso, /Solicitações/);
-assert.match(reembolso, /Identificação/);
 assert.match(reembolso, /direito de arrependimento/);
-assert.match(reembolso, /leitura-aviso/);
-assert.match(reembolso, /Professora Letícia Pimentel de Macedo/);
-assert.doesNotMatch(reembolso, /prazo de 7 dias/);
-assert.doesNotMatch(reembolso, /artigo 49/);
+assert.match(reembolso, /Código de Defesa do Consumidor/);
+assert.doesNotMatch(reembolso, /Identificação/);
+assert.doesNotMatch(reembolso, /leitura-aviso/);
+assert.doesNotMatch(reembolso, /serão incluídos quando a proprietária informar/);
+assert.match(reembolso, /prazo de 7 dias/);
+assert.match(reembolso, /artigo 49/);
 
 assert.match(indice, /href="ajuda\/\?vista=desktop"/);
 assert.match(indice, /href="ajuda\/\?vista=celular"/);
