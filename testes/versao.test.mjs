@@ -11,7 +11,7 @@ const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf
 const workflow = readFileSync(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
 const preparar = readFileSync(new URL("../scripts/preparar-publicacao.mjs", import.meta.url), "utf8");
 
-assert.equal(versao.versao, "3.2.0");
+assert.equal(versao.versao, "3.2.1");
 assert.match(versao.versao, /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/);
 assert.equal(versao.buildId, versao.versao);
 assert.equal(versao.ambiente, "preview");
@@ -27,7 +27,7 @@ assert.match(painel, /Copiar informações do sistema/);
 assert.match(loja, /data-versao/);
 assert.match(entrar, /data-versao/);
 assert.match(loja, new RegExp(`b=${versao.buildId.replace(/\./g, "\\.")}`));
-assert.match(readFileSync(new URL("../js/conta.js", import.meta.url), "utf8"), /admin\.js\?v=50(?:&b=[^"]+)?/);
+assert.match(readFileSync(new URL("../js/conta.js", import.meta.url), "utf8"), /admin\.js\?v=52(?:&b=[^"]+)?/);
 assert.match(painel, /painel\.css\?v=40/);
 assert.match(changelog, /3\.0\.0/);
 assert.match(changelog, /3\.0\.0-rc\.1/);

@@ -107,8 +107,8 @@ assert.match(painel, /O Pix automático está liberado em produção\./);
 assert.doesNotMatch(painel, /Confirmar o Pix libera/);
 assert.doesNotMatch(painel, /Confirmar Pix/);
 assert.match(painel, /painel\.css\?v=40/);
-assert.match(painel, /conta\.js\?v=83/);
-assert.match(conta, /admin\.js\?v=50/);
+assert.match(painel, /conta\.js\?v=84/);
+assert.match(conta, /admin\.js\?v=52/);
 assert.match(admin, /detalhe-pedido\.js\?v=1/);
 
 console.log("ok detalhe do pedido");

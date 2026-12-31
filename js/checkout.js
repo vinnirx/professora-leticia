@@ -1,9 +1,9 @@
-import { origemDaImagemPix } from "./imagem-pix.js?v=1&b=3.2.0";
-import { documentoValido, mascararDocumento } from "./documento.js?b=3.2.0";
-import { cobrancaReutilizavel, gravarTentativa, lerTentativa, limparTentativa } from "./tentativa-compra.js?b=3.2.0";
-import { rota } from "./rotas.js?v=3&b=3.2.0";
-import { dinheiro, escapar, linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "./texto.js?b=3.2.0";
-import { itemOficial, limparCarrinho } from "./carrinho.js?v=2&b=3.2.0";
+import { origemDaImagemPix } from "./imagem-pix.js?v=1&b=3.2.1";
+import { documentoValido, mascararDocumento } from "./documento.js?b=3.2.1";
+import { cobrancaReutilizavel, gravarTentativa, lerTentativa, limparTentativa } from "./tentativa-compra.js?b=3.2.1";
+import { rota } from "./rotas.js?v=3&b=3.2.1";
+import { dinheiro, escapar, linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "./texto.js?b=3.2.1";
+import { itemOficial, limparCarrinho } from "./carrinho.js?v=2&b=3.2.1";
 
 let pixAtual = "";
 let pixManual = true;

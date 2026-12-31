@@ -1,8 +1,8 @@
-import { abrirCarrinho, guardarNoCarrinho, pintarCarrinho } from "./carrinho.js?v=2&b=3.2.0";
-import { mesclarOferta, publicarOfertas } from "./ofertas.js?b=3.2.0";
-import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=6&b=3.2.0";
-import { dinheiro, escapar, linhas } from "./texto.js?b=3.2.0";
-import { enderecoDeMidia, paginaAtividade } from "./rotas.js?v=2&b=3.2.0";
+import { abrirCarrinho, guardarNoCarrinho, pintarCarrinho } from "./carrinho.js?v=2&b=3.2.1";
+import { mesclarOferta, publicarOfertas } from "./ofertas.js?b=3.2.1";
+import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=6&b=3.2.1";
+import { dinheiro, escapar, linhas } from "./texto.js?b=3.2.1";
+import { enderecoDeMidia, paginaAtividade } from "./rotas.js?v=2&b=3.2.1";
 
 const grade = document.querySelector("#grade");
 let catalogo = [];
@@ -107,11 +107,22 @@ function paginaNaUrl() {
   return new URLSearchParams(location.search).get("pagina") ?? "1";
 }
 
+function aplicarFiltroDaUrl() {
+  if (!paginaDeAtividades()) return;
+  const params = new URLSearchParams(location.search);
+  areaEscolhida = params.get("area") || "";
+  temaEscolhido = params.get("tema") || "";
+}
+
 function escreverPagina(pagina) {
   if (!paginaDeAtividades() || (!vitrinePronta && !gravarHistorico)) return;
   const url = new URL(location.href);
   if (pagina <= 1) url.searchParams.delete("pagina");
   else url.searchParams.set("pagina", String(pagina));
+  if (areaEscolhida) url.searchParams.set("area", areaEscolhida);
+  else url.searchParams.delete("area");
+  if (temaEscolhido) url.searchParams.set("tema", temaEscolhido);
+  else url.searchParams.delete("tema");
   const destino = `${url.pathname}${url.search}${url.hash}`;
   const atual = `${location.pathname}${location.search}${location.hash}`;
   if (destino === atual) {
@@ -197,6 +208,7 @@ export function mostrarCatalogo() {
     visiveis.forEach((atividade) => grade.append(cartao(atividade)));
     mostrarSugestoes(visiveis, termo);
     publicarEstado(visiveis, termo, normal);
+    pintarSubcategorias();
     pintarCarrinho();
     return;
   }
@@ -220,12 +232,20 @@ export function mostrarCatalogo() {
   resultado.itens.forEach((atividade) => grade.append(cartao(atividade)));
   mostrarSugestoes(ordenadas, termo);
   publicarEstado(resultado.itens, termo, normal, !termo && !areaEscolhida && !temaEscolhido);
+  pintarSubcategorias();
   pintarPaginacao(resultado);
   if (rolarParaLista) {
     rolarParaLista = false;
     document.querySelector("#atividades")?.scrollIntoView({ block: "start" });
   }
   pintarCarrinho();
+}
+
+function pintarSubcategorias() {
+  document.querySelectorAll("[data-subcategoria-atividade]").forEach((item) => {
+    const ativo = areaEscolhida === "Atividades" && temaEscolhido === item.dataset.tema;
+    item.setAttribute("aria-pressed", String(ativo));
+  });
 }
 
 function publicarEstado(visiveis, termo, normal, catalogoVazio = false) {
@@ -236,12 +256,14 @@ function publicarEstado(visiveis, termo, normal, catalogoVazio = false) {
     const semConteudo = !visiveis.length && !normal && Boolean(temaEscolhido || areaEscolhida);
     vazio.hidden = visiveis.length > 0;
     vazio.classList.toggle("em-breve", semConteudo);
-    cartaz.hidden = !semConteudo;
-    aviso.hidden = semConteudo || visiveis.length > 0;
-    if (!visiveis.length && !semConteudo) {
-      aviso.textContent = catalogoVazio
-        ? "Nenhuma atividade disponível."
-        : `Nenhuma atividade com “${termo}”.`;
+    cartaz.hidden = true;
+    aviso.hidden = visiveis.length > 0;
+    if (!visiveis.length) {
+      aviso.textContent = semConteudo
+        ? "Em breve, novos materiais nesta categoria!"
+        : catalogoVazio
+          ? "Nenhuma atividade disponível."
+          : `Nenhuma atividade com “${termo}”.`;
     }
   }
   const voltar = document.querySelector("#voltar-destaque");
@@ -265,7 +287,7 @@ export async function iniciarCatalogo() {
   document.querySelector("#busca-atividade")?.addEventListener("input", mostrarCatalogo);
   document.querySelector("#voltar-destaque")?.addEventListener("click", () => {
     limparFiltro();
-    document.querySelectorAll("[data-area], [data-tema]").forEach((item) => {
+    document.querySelectorAll("[data-area], [data-tema], [data-subcategoria-atividade]").forEach((item) => {
       item.setAttribute("aria-pressed", "false");
       if (item.hasAttribute("aria-expanded")) item.setAttribute("aria-expanded", "false");
     });
@@ -274,10 +296,12 @@ export async function iniciarCatalogo() {
   });
   window.addEventListener("popstate", () => {
     if (!paginaDeAtividades()) return;
+    aplicarFiltroDaUrl();
     paginaEscolhida = null;
     rolarParaLista = true;
     mostrarCatalogo();
   });
+  aplicarFiltroDaUrl();
   const concluirVitrine = () => {
     vitrinePronta = true;
     mostrarCatalogo();

@@ -1,13 +1,15 @@
-import { origemDaImagemPix } from "../imagem-pix.js?v=1&b=3.2.0";
-import { aviso, moeda, quando } from "./avisos.js?b=3.2.0";
-import { protocoloVisivel, rotuloSolicitacao } from "../suporte.js?v=1&b=3.2.0";
-import { acionarSaida } from "./saida.js?b=3.2.0";
-import { administra, rotuloPapel } from "./papeis.js?b=3.2.0";
-import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2&b=3.2.0";
-import { enderecoDeMidia, rota } from "../rotas.js?b=3.2.0";
-import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js?b=3.2.0";
+import { origemDaImagemPix } from "../imagem-pix.js?v=1&b=3.2.1";
+import { aviso, moeda, quando } from "./avisos.js?b=3.2.1";
+import { protocoloVisivel, rotuloAssunto, rotuloSolicitacao } from "../suporte.js?v=1&b=3.2.1";
+import { mensagensEmOrdem, tipoDaSituacao } from "./cartao-suporte.js?b=3.2.1";
+import { acionarSaida } from "./saida.js?b=3.2.1";
+import { administra, rotuloPapel } from "./papeis.js?b=3.2.1";
+import { agruparPorCodigo, apresentacao, intervaloDaTela, podeOcultar, prioridadeDaAcao } from "./retomada.js?v=2&b=3.2.1";
+import { enderecoDeMidia, rota } from "../rotas.js?b=3.2.1";
+import { linkAjuda, MENSAGEM_COMPRA_INDISPONIVEL } from "../texto.js?b=3.2.1";
 import {
   categoriasDaBiblioteca,
+  detalheFormatoPaginas,
   filtrarBiblioteca,
   indicadoresCliente,
   inicialDoNome,
@@ -16,7 +18,7 @@ import {
   podeAbrirPainel,
   rotuloStatusPedido,
   saudacaoDaConta,
-} from "./biblioteca.js?b=3.2.0";
+} from "./biblioteca.js?b=3.2.1";
 
 function contato(pedido, motivo) {
   const link = document.createElement("a");
@@ -95,9 +97,9 @@ function materiaisDoPedido(pedido) {
 
 function botaoDownload(pedido, loja, material) {
   const botao = document.createElement("button");
-  botao.className = "botao";
+  botao.className = "botao botao-baixar";
   botao.type = "button";
-  botao.textContent = "Baixar PDF";
+  botao.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v10"/><path d="m8.2 11.2 3.8 3.8 3.8-3.8"/><path d="M5 18.5h14"/></svg><span>Baixar PDF</span>`;
   botao.addEventListener("click", async () => {
     const artigo = botao.closest(".item-conta, .card-biblioteca");
     const estado = artigo?.querySelector(".aviso-conta");
@@ -433,6 +435,19 @@ function ligarSaida(loja) {
   });
 }
 
+function secaoDoHash(gestao) {
+  const hash = location.hash;
+  if (hash === "#materiais" || hash === "#biblioteca") return "biblioteca";
+  if (hash === "#pedidos") return "pedidos";
+  if (hash === "#perfil") return "perfil";
+  if (hash === "#ajuda") return "ajuda";
+  return gestao ? "perfil" : "biblioteca";
+}
+
+function hashDaSecao(nome) {
+  return nome === "biblioteca" ? "#materiais" : `#${nome}`;
+}
+
 function abrirMateriaisPedidos() {
   if (location.hash !== "#materiais") return;
   mostrarSecao("biblioteca");
@@ -458,13 +473,23 @@ function escrever(elemento, texto, href, rotulo) {
 function indicador(item) {
   const artigo = document.createElement("article");
   artigo.className = "indicador";
+  if (item.icone) {
+    const icone = document.createElement("span");
+    icone.className = `indicador-icone ${item.iconeClasse || "icone-azul"}`;
+    icone.setAttribute("aria-hidden", "true");
+    icone.innerHTML = item.icone;
+    artigo.append(icone);
+  }
+  const texto = document.createElement("div");
+  texto.className = "indicador-texto";
   const nome = document.createElement("span");
   nome.textContent = item.rotulo;
   const forte = document.createElement("strong");
   forte.textContent = item.dinheiro ? moeda.format(item.valor) : item.valor;
   const nota = document.createElement("small");
   nota.textContent = item.nota;
-  artigo.append(nome, forte, nota);
+  texto.append(nome, forte, nota);
+  artigo.append(texto);
   return artigo;
 }
 
@@ -510,7 +535,11 @@ function montarNavegacao(gestao) {
     botao.type = "button";
     botao.dataset.secao = id;
     botao.textContent = texto;
-    botao.addEventListener("click", () => mostrarSecao(id));
+    botao.addEventListener("click", () => {
+      const destino = hashDaSecao(id);
+      if (location.hash === destino) mostrarSecao(id);
+      else location.hash = destino;
+    });
     nav.append(botao);
   });
   nav.hidden = false;
@@ -519,36 +548,51 @@ function montarNavegacao(gestao) {
 function cartaoBiblioteca(material, loja) {
   const artigo = document.createElement("article");
   artigo.className = "card-biblioteca";
+  const capa = document.createElement("div");
+  capa.className = "capa-material";
   if (material.capa) {
     const imagem = document.createElement("img");
     imagem.src = enderecoDeMidia(material.capa);
     imagem.alt = `Capa de ${material.titulo}`;
-    artigo.append(imagem);
+    capa.append(imagem);
   } else {
     const vazia = document.createElement("div");
     vazia.className = "capa-vazia";
     vazia.textContent = "Sem capa cadastrada";
-    artigo.append(vazia);
+    capa.append(vazia);
+  }
+  artigo.append(capa);
+  const corpo = document.createElement("div");
+  corpo.className = "card-biblioteca-corpo";
+  if (material.categoria) {
+    const categoria = document.createElement("p");
+    categoria.className = "categoria-material";
+    categoria.textContent = material.categoria;
+    corpo.append(categoria);
   }
   const titulo = document.createElement("h3");
   titulo.textContent = material.titulo;
-  artigo.append(titulo);
-  const meta = document.createElement("p");
-  meta.className = "meta-material";
-  [material.categoria, material.formato, material.paginas, material.tamanho]
-    .filter(Boolean)
-    .forEach((texto) => {
-      const seloMeta = document.createElement("span");
-      seloMeta.textContent = texto;
-      meta.append(seloMeta);
-    });
-  artigo.append(meta);
+  corpo.append(titulo);
+  const detalhe = detalheFormatoPaginas(material);
+  if (detalhe) {
+    const meta = document.createElement("p");
+    meta.className = "meta-material";
+    meta.textContent = detalhe;
+    corpo.append(meta);
+  }
   const estado = document.createElement("p");
   estado.className = "aviso-conta";
   estado.setAttribute("role", "status");
-  estado.textContent = material.download ? "Disponível para download." : "Download indisponível.";
-  artigo.append(estado);
-  if (material.download) artigo.append(botaoDownload({ txid: material.txid }, loja, material));
+  if (material.download) {
+    const disponivel = document.createElement("p");
+    disponivel.className = "disponivel-material";
+    disponivel.textContent = "Disponível";
+    corpo.append(disponivel);
+  }
+  corpo.append(estado);
+  if (material.download) corpo.append(botaoDownload({ txid: material.txid }, loja, material));
+  else estado.textContent = "Download indisponível.";
+  artigo.append(corpo);
   return artigo;
 }
 
@@ -700,18 +744,65 @@ async function mostrarSolicitacoes(loja) {
   }
   for (const item of resultado.solicitacoes) {
     const artigo = document.createElement("article");
-    const cabeca = document.createElement("p");
+    artigo.className = "chamado-conta";
+    const topo = document.createElement("div");
+    topo.className = "chamado-conta-topo";
+    const titulo = document.createElement("h3");
+    titulo.textContent = rotuloAssunto(item.assunto);
+    const marcas = document.createElement("div");
+    marcas.className = "chamado-conta-marcas";
+    const situacao = document.createElement("span");
+    const tipo = tipoDaSituacao(item.status);
+    situacao.className = `situacao situacao-${tipo === "neutro" ? "neutro" : tipo}`;
+    situacao.textContent = rotuloSolicitacao(item.status);
+    marcas.append(situacao);
     const protocolo = protocoloVisivel(item);
-    cabeca.textContent = `${rotuloSolicitacao(item.status)}${protocolo ? ` · ${protocolo}` : ""}${item.txid ? ` · Pedido ${item.txid}` : ""}`;
-    artigo.append(cabeca);
-    for (const mensagem of item.mensagens || []) {
-      const linha = document.createElement("p");
-      const quem = mensagem.autor_id === item.usuario_id ? "Você" : "Equipe";
+    if (protocolo) {
+      const codigo = document.createElement("span");
+      codigo.className = "chamado-protocolo";
+      codigo.textContent = protocolo;
+      marcas.append(codigo);
+    }
+    topo.append(titulo, marcas);
+    artigo.append(topo);
+    if (item.txid) {
+      const pedido = document.createElement("p");
+      pedido.className = "chamado-pedido";
+      pedido.textContent = `Pedido ${item.txid}`;
+      artigo.append(pedido);
+    }
+    const historico = document.createElement("div");
+    historico.className = "chamado-historico";
+    const mensagens = mensagensEmOrdem({ mensagens: item.mensagens || [] });
+    if (!mensagens.length) {
+      const vazio = document.createElement("p");
+      vazio.className = "chamado-vazio";
+      vazio.textContent = "Ainda não há mensagens neste protocolo.";
+      historico.append(vazio);
+    }
+    mensagens.forEach((mensagem) => {
+      const bloco = document.createElement("article");
+      const daEquipe = mensagem.autor_id && mensagem.autor_id !== item.usuario_id;
+      bloco.className = daEquipe ? "mensagem-suporte mensagem-equipe" : "mensagem-suporte mensagem-cliente";
+      const meta = document.createElement("p");
+      meta.className = "mensagem-suporte-meta";
+      const autor = daEquipe ? "Equipe" : "Você";
       const data = mensagem.criado_em ? quando.format(new Date(mensagem.criado_em)) : "";
-      linha.textContent = `${quem}${data ? ` · ${data}` : ""}: ${mensagem.texto}`;
-      artigo.append(linha);
+      meta.textContent = data ? `${autor} · ${data}` : autor;
+      const texto = document.createElement("p");
+      texto.textContent = String(mensagem.texto || "");
+      bloco.append(meta, texto);
+      historico.append(bloco);
+    });
+    artigo.append(historico);
+    if (item.status === "resolvido") {
+      const nota = document.createElement("p");
+      nota.className = "chamado-resolvido";
+      nota.textContent = "Esta solicitação está resolvida. Você ainda pode enviar uma mensagem. O status permanece Resolvido até a equipe atualizar o atendimento.";
+      artigo.append(nota);
     }
     const resposta = document.createElement("form");
+    resposta.className = "chamado-resposta";
     const campo = document.createElement("textarea");
     campo.rows = 3;
     campo.required = true;
@@ -852,9 +943,28 @@ export async function iniciarMinhas(loja) {
     const caixa = document.querySelector("#indicadores-cliente");
     caixa.hidden = false;
     caixa.replaceChildren(
-      indicador({ rotulo: "Materiais", valor: String(numeros.materiais), nota: "Disponíveis para download" }),
-      indicador({ rotulo: "Pedidos", valor: String(numeros.pedidos), nota: "Cada código conta uma vez" }),
-      indicador({ rotulo: "Compras confirmadas", valor: numeros.totalConfirmado, nota: "Soma dos pagamentos confirmados", dinheiro: true }),
+      indicador({
+        rotulo: "Materiais",
+        valor: String(numeros.materiais),
+        nota: "Disponíveis para download",
+        iconeClasse: "icone-verde",
+        icone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.2L19 8.3V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5Z"/><path d="M14 3.5V8h4.8"/></svg>`,
+      }),
+      indicador({
+        rotulo: "Pedidos",
+        valor: String(numeros.pedidos),
+        nota: "Cada código conta uma vez",
+        iconeClasse: "icone-azul",
+        icone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>`,
+      }),
+      indicador({
+        rotulo: "Compras confirmadas",
+        valor: numeros.totalConfirmado,
+        nota: "Soma dos pagamentos confirmados",
+        dinheiro: true,
+        iconeClasse: "icone-coral",
+        icone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.8v8.4M9.4 9.6c.6-.8 1.5-1.2 2.6-1.2 1.6 0 2.6.8 2.6 2s-1 1.8-2.6 2.2-2.6.9-2.6 2.1 1.1 2 2.7 2c1.1 0 2-.4 2.6-1.2"/></svg>`,
+      }),
     );
   }
   preencherCategorias(biblioteca);
@@ -883,7 +993,12 @@ export async function iniciarMinhas(loja) {
   document.querySelector("#nav-conta")?.addEventListener("click", (evento) => {
     if (evento.target?.dataset?.secao === "ajuda") mostrarSolicitacoes(loja);
   });
-  mostrarSecao(location.hash === "#materiais" ? "biblioteca" : location.hash === "#ajuda" ? "ajuda" : (gestao ? "perfil" : "biblioteca"));
-  if (location.hash === "#ajuda") mostrarSolicitacoes(loja);
-  abrirMateriaisPedidos();
+  const aplicarHash = () => {
+    const secao = secaoDoHash(gestao);
+    mostrarSecao(secao);
+    if (secao === "ajuda") mostrarSolicitacoes(loja);
+    abrirMateriaisPedidos();
+  };
+  window.addEventListener("hashchange", aplicarHash);
+  aplicarHash();
 }

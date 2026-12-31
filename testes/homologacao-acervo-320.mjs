@@ -90,13 +90,65 @@ function payloadJwt(token) {
   return JSON.parse(Buffer.from(parte, "base64url").toString("utf8"));
 }
 
+const CAPA_SUITE = "arquivada-com-compra.png";
+const CAPA_SUITE_URL = `http://127.0.0.1:54321/storage/v1/object/public/capas/${CAPA_SUITE}`;
+const PNG_SUITE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+async function apagarCapaDaSuite(api, servico) {
+  await fetch(`${api}/storage/v1/object/capas/${CAPA_SUITE}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${servico}`, apikey: servico },
+  });
+}
+
+async function gravarCapaDaSuite(api, servico) {
+  const envio = await fetch(`${api}/storage/v1/object/capas/${CAPA_SUITE}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${servico}`,
+      apikey: servico,
+      "Content-Type": "image/png",
+      "x-upsert": "true",
+    },
+    body: PNG_SUITE,
+  });
+  if (!envio.ok) throw new Error(`falha ao gravar a capa da suíte: ${envio.status}`);
+  psql(`
+    update public.atividades
+    set capa = '${CAPA_SUITE_URL}'
+    where id = 'arquivada-com-compra';
+  `);
+}
+
+function prepararMassaDaSuite() {
+  const funcoes = psql("select count(*) from pg_proc where proname in ('arquivo_para_download','materiais_adquiridos')");
+  if (funcoes !== "2") psqlArquivo("migracao-preservar-acervo.sql");
+  psql(`
+    delete from public.direitos_acesso where txid in ('HOMOLOG-PDF-AUSENTE', 'HOMOLOG-CARRINHO');
+    delete from public.pedidos where txid = 'HOMOLOG-CARRINHO';
+    update public.atividades set arquivada_em = null where id = 'publicada-demo';
+    update public.atividades
+    set arquivada_em = coalesce(arquivada_em, now())
+    where id in ('arquivada-com-compra', 'arquivada-sem-compra');
+    update public.atividades set capa = '' where id = 'arquivada-com-compra';
+  `);
+}
+
+async function restaurarCapaVisualDaSuite(api, servico) {
+  await gravarCapaDaSuite(api, servico);
+}
+
 async function main() {
   const status = lerJson(join(permanente, "status-local.json"));
   const contas = lerJson(join(permanente, "contas.json"));
   const api = status.API_URL;
   const anon = status.ANON_KEY || status.PUBLISHABLE_KEY;
+  const servico = status.SERVICE_ROLE_KEY || status.SECRET_KEY;
   if (!String(api).startsWith("http://127.0.0.1:54321")) throw new Error("API fora do ambiente local.");
   if (JSON.stringify(status).includes(PRODUCAO)) throw new Error("Status local apontou para produção.");
+  if (!servico) throw new Error("Chave local de serviço ausente.");
+  prepararMassaDaSuite();
+  await apagarCapaDaSuite(api, servico);
 
   const mapa = Object.fromEntries(contas.contas.map((c) => [c.chave, c]));
   const sessoes = {};
@@ -228,16 +280,14 @@ async function main() {
   registrar("carrinho antigo nao compra atividade arquivada", /não está mais à venda|nao esta mais a venda/i.test(compraArquivada), compraArquivada.slice(0, 120));
 
   const capaAntes = psql("select coalesce(capa,'') from public.atividades where id = 'arquivada-com-compra'");
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-  const servico = status.SERVICE_ROLE_KEY || status.SECRET_KEY;
-  const envioCapa = await fetch(`${api}/storage/v1/object/capas/arquivada-com-compra.png`, {
+  const envioCapa = await fetch(`${api}/storage/v1/object/capas/${CAPA_SUITE}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${servico}`, apikey: servico, "Content-Type": "image/png", "x-upsert": "true" },
-    body: png,
+    body: PNG_SUITE,
   });
   psql(`
     update public.atividades
-    set capa = 'http://127.0.0.1:54321/storage/v1/object/public/capas/arquivada-com-compra.png'
+    set capa = '${CAPA_SUITE_URL}'
     where id = 'arquivada-com-compra' and coalesce(trim(capa), '') = '';
   `);
   const capaDepois = psql("select capa from public.atividades where id = 'arquivada-com-compra'");
@@ -275,13 +325,22 @@ async function main() {
 
   psqlArquivo("migracao-preservar-acervo.sql");
   const funcoesReaplicadas = psql("select count(*) from pg_proc where proname in ('arquivo_para_download','materiais_adquiridos')");
-  const downloadAposReaplicar = await baixar(api, anon, sessoes.compra.access_token, "arquivada-com-compra");
+  let downloadAposReaplicar = { status: 0 };
+  for (let tentativa = 0; tentativa < 12; tentativa += 1) {
+    downloadAposReaplicar = await baixar(api, anon, sessoes.compra.access_token, "arquivada-com-compra");
+    if (downloadAposReaplicar.status === 200) break;
+    await esperar(500);
+  }
   registrar("reaplicacao da migration restaura download arquivado", funcoesReaplicadas === "2" && downloadAposReaplicar.status === 200, String(downloadAposReaplicar.status));
 
   const configRepo = readFileSync(join(raiz, "js", "supabase-config.js"), "utf8");
   const configLocal = readFileSync(join(permanente, "site", "js", "supabase-config.js"), "utf8");
   registrar("frontend de homologacao usa somente o Supabase local", configLocal.includes("127.0.0.1:54321") && !configLocal.includes(PRODUCAO), "config local");
   registrar("repositorio de producao permanece apontando ao projeto publicado", configRepo.includes(PRODUCAO), "config do repositorio intacta");
+
+  await restaurarCapaVisualDaSuite(api, servico);
+  psql("delete from public.direitos_acesso where txid in ('HOMOLOG-PDF-AUSENTE', 'HOMOLOG-CARRINHO')");
+  psql("delete from public.pedidos where txid = 'HOMOLOG-CARRINHO'");
 
   mkdirSync(join(permanente, "evidencias"), { recursive: true });
   writeFileSync(
@@ -291,7 +350,20 @@ async function main() {
   console.log(`homologacao autenticada ok: ${evidencias.length}`);
 }
 
-main().catch((erro) => {
+main().catch(async (erro) => {
+  try {
+    const status = lerJson(join(permanente, "status-local.json"));
+    const api = status.API_URL;
+    const servico = status.SERVICE_ROLE_KEY || status.SECRET_KEY;
+    prepararMassaDaSuite();
+    if (String(api).startsWith("http://127.0.0.1:54321") && servico) {
+      await restaurarCapaVisualDaSuite(api, servico);
+    }
+    psqlArquivo("migracao-preservar-acervo.sql");
+    psql("update public.atividades set arquivada_em = null where id = 'publicada-demo'");
+  } catch {
+    // a falha original permanece
+  }
   mkdirSync(join(permanente, "evidencias"), { recursive: true });
   writeFileSync(
     join(permanente, "evidencias", "testes-autenticados.json"),

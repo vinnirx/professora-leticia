@@ -21,7 +21,9 @@ const admin = readFileSync(new URL("../js/conta/admin.js", import.meta.url), "ut
 assert.match(painel, /id="lista-trabalho"/);
 assert.match(painel, /id="cadastro-atividade" hidden/);
 assert.match(painel, /class="filtros-painel"/);
-assert.equal(admin.includes('document.querySelector("#abrir-cadastro")?.click()'), false);
+assert.match(admin, /location\.hash === "#cadastro"/);
+assert.equal(admin.includes('document.querySelector("#abrir-cadastro")?.click()'), true);
+assert.doesNotMatch(admin, /prepararCadastro[\s\S]{0,80}abrir-cadastro/);
 assert.match(admin, /mostrar-lista-atividades/);
 assert.doesNotMatch(admin, /Voltar à visão geral/);
 assert.match(readFileSync(new URL("../js/loja.js", import.meta.url), "utf8"), /cobrancaAutomatica: false/);

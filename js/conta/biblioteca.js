@@ -1,5 +1,5 @@
-import { agruparPorCodigo } from "./retomada.js?b=3.2.0";
-import { administra, rotuloPapel } from "./papeis.js?b=3.2.0";
+import { agruparPorCodigo } from "./retomada.js?b=3.2.1";
+import { administra, rotuloPapel } from "./papeis.js?b=3.2.1";
 
 export function inicialDoNome(nome) {
   const letra = String(nome || "").trim().charAt(0);
@@ -42,6 +42,17 @@ export function formatoDoMaterial(atividade) {
   const formato = mapaInformacoes(atividade?.informacoes).get("Formato") || "";
   if (formato) return formato;
   return String(atividade?.arquivo || "").trim() ? "PDF" : "";
+}
+
+export function detalheFormatoPaginas(material) {
+  const partes = [];
+  const formato = String(material?.formato || "").trim();
+  const paginas = String(material?.paginas || "").trim();
+  if (formato) partes.push(formato);
+  if (paginas) {
+    partes.push(/página/i.test(paginas) ? paginas : `${paginas} ${paginas === "1" ? "página" : "páginas"}`);
+  }
+  return partes.join(" · ");
 }
 
 export function materiaisDaBiblioteca(pedidos, atividades = []) {

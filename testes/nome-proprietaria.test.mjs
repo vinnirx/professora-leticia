@@ -23,8 +23,8 @@ assert.equal(nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase()
 
 const conta = readFileSync(new URL("../js/conta/minhas.js", import.meta.url), "utf8");
 assert.match(conta, /O recebedor é Letícia Pimentel de Macedo\. No aplicativo do banco, o nome aparece como LETICIA PIMENTEL MACEDO/);
-assert.match(readFileSync(new URL("../js/conta.js", import.meta.url), "utf8"), /minhas\.js\?v=23/);
-assert.match(readFileSync(new URL("../minha-conta/index.html", import.meta.url), "utf8"), /conta\.js\?v=80/);
+assert.match(readFileSync(new URL("../js/conta.js", import.meta.url), "utf8"), /minhas\.js\?v=24/);
+assert.match(readFileSync(new URL("../minha-conta/index.html", import.meta.url), "utf8"), /conta\.js\?v=81/);
 
 const cobranca = readFileSync(new URL("../supabase/functions/criar-cobranca/index.ts", import.meta.url), "utf8");
 assert.equal(cobranca.includes(nomeNoBanco), false);

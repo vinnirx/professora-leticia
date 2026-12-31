@@ -1629,6 +1629,13 @@ main {
 
 #busca-vazia.em-breve {
   margin: 0.6rem 0 0.8rem;
+  padding: 1.1rem 1.2rem;
+  background: #fffdfb;
+  border: 1px solid var(--linha);
+  border-radius: 1rem;
+  color: var(--tinta);
+  font-weight: 700;
+  text-align: center;
 }
 
 #busca-vazia img,
@@ -1764,7 +1771,8 @@ main {
 }
 
 .categorias a,
-.categorias .abre-areas {
+.categorias .abre-areas,
+.categorias .abre-subatividades {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1773,7 +1781,8 @@ main {
   text-decoration: none;
 }
 
-.categorias .abre-areas {
+.categorias .abre-areas,
+.categorias .abre-subatividades {
   width: 100%;
   border: 0;
   background: transparent;
@@ -1784,11 +1793,16 @@ main {
   padding: 0;
 }
 
-.categorias .abre-areas[aria-expanded="true"] { color: var(--azul-vivo); }
+.categorias .abre-areas[aria-expanded="true"],
+.categorias .abre-subatividades[aria-expanded="true"] { color: var(--azul-vivo); }
 
 .categoria-atividades {
   position: relative;
   container-type: inline-size;
+}
+
+.categoria-subatividades {
+  position: static;
 }
 
 .areas {
@@ -1921,6 +1935,86 @@ main {
   margin: 0 auto 0.35rem;
   display: block;
   object-fit: contain;
+}
+
+.subcategorias-atividades {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  width: auto;
+  margin: 0;
+  padding: 0.9rem;
+  background: white;
+  border: 1px solid var(--linha);
+  border-radius: 0.85rem;
+  box-shadow: var(--sombra);
+}
+
+.subcategorias-atividades[hidden] { display: none; }
+
+.subcategorias-pagina {
+  position: static;
+  left: auto;
+  right: auto;
+  width: 100%;
+  margin: 0 0 1.1rem;
+  background: #fffdfb;
+  box-shadow: none;
+}
+
+.subcategorias-titulo {
+  margin: 0 0 0.75rem;
+  color: var(--tinta);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.subcategorias-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.subcategoria-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 8.6rem;
+  padding: 0.85rem 0.6rem;
+  border: 1px solid var(--linha);
+  border-radius: 1rem;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.subcategoria-card img {
+  width: 4.4rem;
+  height: 4.4rem;
+  object-fit: contain;
+}
+
+.subcategoria-verde { background: #e5f0d4; }
+.subcategoria-coral { background: #fde4de; }
+.subcategoria-lilas { background: #f4eefb; }
+
+.subcategoria-card[aria-pressed="true"] {
+  outline: 3px solid var(--azul-vivo);
+  outline-offset: 2px;
+}
+
+.subcategoria-card:focus-visible {
+  outline: 3px solid var(--azul-vivo);
+  outline-offset: 2px;
 }
 
 .grade {
@@ -2194,6 +2288,8 @@ main {
 }
 
 @media (max-width: 860px) {
+  .subcategoria-card { min-height: 7.6rem; font-size: 0.86rem; }
+  .subcategoria-card img { width: 3.8rem; height: 3.8rem; }
   .ficha-corpo { grid-template-columns: 1fr; }
   .ficha-amostra { position: static; }
   .ficha-amostra img { max-height: none; }
@@ -2254,12 +2350,29 @@ main {
     height: 1.55rem;
   }
 
-  .categoria-atividades.categorias-abertas {
+  .categoria-atividades.categorias-abertas,
+  .categoria-subatividades.categorias-abertas {
     flex: 1 1 100%;
     max-width: none;
     width: 100%;
     align-items: stretch;
   }
+
+  .subcategorias-atividades {
+    position: static;
+    left: auto;
+    right: auto;
+    width: 100%;
+    margin-top: 0.45rem;
+  }
+
+  .subcategorias-grade {
+    grid-template-columns: 1fr;
+  }
+
+  .subcategoria-card { min-height: 4.6rem; flex-direction: row; justify-content: flex-start; padding: 0.7rem 0.9rem; }
+
+  .subcategoria-card img { width: 3.2rem; height: 3.2rem; }
 
   .areas {
     position: static;
@@ -2493,6 +2606,7 @@ a[data-conta]::before {
   }
 
   .abre-areas:active,
+  .abre-subatividades:active,
   .categorias > ul > li > a:active,
   .areas button:active {
     color: var(--azul-vivo);

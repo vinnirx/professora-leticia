@@ -54,9 +54,9 @@ assert.match(admin, /listarSolicitacoes\(\)/);
 const pagina = readFileSync(new URL("../gerenciar/index.html", import.meta.url), "utf8");
 const conta = readFileSync(new URL("../js/conta.js", import.meta.url), "utf8");
 assert.match(pagina, /painel\.css\?v=40/);
-assert.match(pagina, /conta\.js\?v=83/);
+assert.match(pagina, /conta\.js\?v=84/);
 assert.match(pagina, /id="ver-todos-pedidos"/);
-assert.match(conta, /admin\.js\?v=50/);
+assert.match(conta, /admin\.js\?v=52/);
 assert.match(admin, /from "\.\/visao\.js\?v=2(?:&b=[^"]+)?"/);
 
 console.log("ok visao geral");

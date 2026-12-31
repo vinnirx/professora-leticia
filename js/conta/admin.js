@@ -1,21 +1,21 @@
-import { formatarTamanho, validarPdf } from "../pdf-troca.js?b=3.2.0";
-import { criarTrava } from "../trava.js?b=3.2.0";
-import { abrirEdicao, prepararCadastro } from "./cadastro.js?v=11&b=3.2.0";
-import { prepararEquipe } from "./equipe.js?v=3&b=3.2.0";
-import { aviso, moeda, quando } from "./avisos.js?b=3.2.0";
-import { administra, podeFinanceiro, rotuloPapel } from "./papeis.js?b=3.2.0";
-import { agruparPedidos, resumirVendas } from "./grupos-pedido.js?b=3.2.0";
-import { chamadosPendentes, indicadoresDaVisao, indicadoresGerenciais, intervaloDoPeriodo, pedidosDoPeriodo, pedidosRecentes, seriePorDia } from "./visao.js?v=2&b=3.2.0";
-import { fecharCaixa, linhaExportada, origemFinanceira } from "./caixa.js?b=3.2.0";
-import { celulaCsv } from "./csv.js?b=3.2.0";
-import { avisoListaContas } from "./mfa.js?v=10&b=3.2.0";
-import { leituraAdministrativa, textoDaLista, textoDasContas } from "./apresentacao.js?v=6&b=3.2.0";
-import { acionarSaida } from "./saida.js?b=3.2.0";
-import { enderecoDeMidia, paginaAtividade, rota } from "../rotas.js?b=3.2.0";
-import { podeVoltarALoja, semVenda } from "../vitrine.js?b=3.2.0";
-import { abrirDetalhePedido } from "./detalhe-pedido.js?v=1&b=3.2.0";
-import { criarCartaoSuporte, preencherHistorico } from "./cartao-suporte.js?v=2&b=3.2.0";
-import { aguardaResposta, protocoloVisivel, rotuloAssunto } from "../suporte.js?v=1&b=3.2.0";
+import { formatarTamanho, validarPdf } from "../pdf-troca.js?b=3.2.1";
+import { criarTrava } from "../trava.js?b=3.2.1";
+import { abrirEdicao, prepararCadastro } from "./cadastro.js?v=11&b=3.2.1";
+import { prepararEquipe } from "./equipe.js?v=3&b=3.2.1";
+import { aviso, moeda, quando } from "./avisos.js?b=3.2.1";
+import { administra, podeFinanceiro, rotuloPapel } from "./papeis.js?b=3.2.1";
+import { agruparPedidos, resumirVendas } from "./grupos-pedido.js?b=3.2.1";
+import { chamadosPendentes, indicadoresDaVisao, indicadoresGerenciais, intervaloDoPeriodo, pedidosDoPeriodo, pedidosRecentes, seriePorDia } from "./visao.js?v=2&b=3.2.1";
+import { fecharCaixa, linhaExportada, origemFinanceira } from "./caixa.js?b=3.2.1";
+import { celulaCsv } from "./csv.js?b=3.2.1";
+import { avisoListaContas } from "./mfa.js?v=10&b=3.2.1";
+import { leituraAdministrativa, textoDaLista, textoDasContas } from "./apresentacao.js?v=6&b=3.2.1";
+import { acionarSaida } from "./saida.js?b=3.2.1";
+import { enderecoDeMidia, paginaAtividade, rota } from "../rotas.js?b=3.2.1";
+import { podeVoltarALoja, semVenda } from "../vitrine.js?b=3.2.1";
+import { abrirDetalhePedido } from "./detalhe-pedido.js?v=1&b=3.2.1";
+import { criarCartaoSuporte, preencherHistorico } from "./cartao-suporte.js?v=2&b=3.2.1";
+import { aguardaResposta, protocoloVisivel, rotuloAssunto } from "../suporte.js?v=1&b=3.2.1";
 
 const travaPdf = criarTrava();
 const travaExclusao = criarTrava();
@@ -31,6 +31,7 @@ function rotuloStatus(status) {
 
 function secaoAtual() {
   const nome = location.hash.replace("#", "");
+  if (nome === "cadastro" || nome === "edicao") return "atividades";
   if (!SECOES.includes(nome)) return "visao";
   const botao = document.querySelector(`[data-secao="${nome}"]`);
   if (botao?.hidden) return "visao";
@@ -2208,6 +2209,12 @@ export async function iniciarAdmin(loja) {
   memoria.consultaContas = leituraInicial === "ok" ? "ok" : leituraInicial === "erro" ? "erro" : "parcial";
   memoria.avisoContas = avisoListaContas(memoria.nivel);
   pintarTudo();
+  if (location.hash === "#cadastro") document.querySelector("#abrir-cadastro")?.click();
+  if (location.hash === "#edicao") {
+    const publicados = memoria.atividades.filter((item) => !item.arquivada_em && !item.foraDoBanco);
+    const alvo = publicados.find((item) => item.area === "Atividades") || publicados[0];
+    if (alvo) abrirEdicao(alvo);
+  }
   status.classList.remove("aviso-carregando");
   if (status.textContent === "Carregando o painel.") aviso(status, "");
 }

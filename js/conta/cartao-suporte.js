@@ -1,5 +1,5 @@
-import { quando } from "./avisos.js?b=3.2.0";
-import { aguardaResposta, protocoloVisivel, rotuloAssunto, rotuloSolicitacao } from "../suporte.js?v=1&b=3.2.0";
+import { quando } from "./avisos.js?b=3.2.1";
+import { aguardaResposta, protocoloVisivel, rotuloAssunto, rotuloSolicitacao } from "../suporte.js?v=1&b=3.2.1";
 
 export function mensagensEmOrdem(item) {
   return [...(item?.mensagens || [])].sort((a, b) => String(a?.criado_em || "").localeCompare(String(b?.criado_em || "")));

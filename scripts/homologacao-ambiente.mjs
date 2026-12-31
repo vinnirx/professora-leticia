@@ -130,6 +130,7 @@ function copiarSite(destino, origemGit) {
   mkdirSync(destino, { recursive: true });
   const incluir = [
     "index.html", "atividade.html", "admin.html", "entrar.html", "minhas.html",
+    "previa-conta-321.html", "previa-3-2-1-indice.html",
     "css", "js", "img", "ajuda", "atividades", "criar-conta", "diagnostico-sessao",
     "entrar", "gerenciar", "manual", "minha-conta", "privacidade", "recuperar-senha",
     "reembolso", "termos", "version.json",
@@ -175,25 +176,32 @@ function gravarConfigLocal(destino, api, chave) {
 }
 
 function adaptarCspLocal(destino) {
-  const pilha = [destino];
-  while (pilha.length) {
-    const atual = pilha.pop();
-    for (const nome of execFileSync("find", [atual, "-name", "*.html"], { encoding: "utf8" }).split("\n").filter(Boolean)) {
-      const html = readFileSync(nome, "utf8");
-      const ajustado = html
-        .replace(/https:\/\/\*\.supabase\.co\s*/g, "")
-        .replace(
-          /img-src ([^;]+)/g,
-          (trecho, lista) => (lista.includes("127.0.0.1:54321") ? trecho : `img-src ${lista} http://127.0.0.1:54321 http://localhost:54321`),
-        )
-        .replace(
-          /connect-src ([^;]+)/g,
-          (trecho, lista) => (lista.includes("127.0.0.1:54321") ? trecho : `connect-src ${lista} http://127.0.0.1:54321 http://localhost:54321`),
-        );
-      if (ajustado.includes(PRODUCAO)) throw new Error(`O site de homologação ainda cita a produção: ${nome}`);
-      writeFileSync(nome, ajustado);
+  const arquivos = execFileSync("find", [destino, "-name", "*.html"], { encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean);
+  for (const nome of arquivos) {
+    const html = readFileSync(nome, "utf8");
+    const ajustado = html
+      .replace(/https:\/\/\*\.supabase\.co\s*/g, "")
+      .replace(/img-src ([^;]+)/g, (_, lista) => {
+        const limpa = lista.replace(/\s+/g, " ").trim();
+        return limpa.includes("http://127.0.0.1:54321")
+          ? `img-src ${limpa}`
+          : `img-src ${limpa} http://127.0.0.1:54321`;
+      })
+      .replace(/connect-src ([^;]+)/g, (_, lista) => {
+        const limpa = lista.replace(/\s+/g, " ").trim();
+        return limpa.includes("http://127.0.0.1:54321")
+          ? `connect-src ${limpa}`
+          : `connect-src ${limpa} http://127.0.0.1:54321`;
+      });
+    if (ajustado.includes(PRODUCAO) || ajustado.includes("https://*.supabase.co")) {
+      throw new Error(`O site de homologação ainda cita a produção: ${nome}`);
     }
-    break;
+    if (/img-src /.test(ajustado) && !/img-src [^;]*http:\/\/127\.0\.0\.1:54321/.test(ajustado)) {
+      throw new Error(`A política local de imagens não libera o Storage em ${nome}`);
+    }
+    writeFileSync(nome, ajustado);
   }
 }
 
@@ -207,7 +215,24 @@ function varrerProducao(destino) {
   }
 }
 
+async function atualizarSiteLocal() {
+  garantirPasta();
+  const status = statusLocal();
+  const api = status.API_URL;
+  const anon = status.ANON_KEY || status.PUBLISHABLE_KEY;
+  if (!anon) throw new Error("Chave local ausente.");
+  copiarSite(join(permanente, "site"));
+  gravarConfigLocal(join(permanente, "site"), api, anon);
+  adaptarCspLocal(join(permanente, "site"));
+  varrerProducao(join(permanente, "site"));
+  console.log("site de homologação atualizado");
+}
+
 async function main() {
+  if (process.argv.includes("--somente-site")) {
+    await atualizarSiteLocal();
+    return;
+  }
   garantirPasta();
   const status = statusLocal();
   const api = status.API_URL;

@@ -72,6 +72,9 @@ for (const caminho of lista) {
       throw new Error(`artefato contém padrão sensível em ${rel}`);
     }
   }
+  if (/img-src[^;]*127\.0\.0\.1/.test(texto) || /img-src[^;]*localhost:54321/.test(texto)) {
+    throw new Error(`artefato contém política de imagens da homologação em ${rel}`);
+  }
 }
 
 console.log(`artefato verificado: ${lista.length} arquivos`);

@@ -3,8 +3,37 @@
 O versionamento segue Semantic Versioning (`MAJOR.MINOR.PATCH`).
 A fonte única da versão em execução é `version.json`.
 
-A versão oficial publicada passa a ser `3.2.0`. A tag correspondente é `v3.2.0`.
-A baseline de rollback da produção anterior é a `3.1.1`, tag `v3.1.1`, commit `14db668f3598500afb7063fdc2c333b0efe7b5e1`.
+A versão oficial publicada é a `3.2.1`. A tag correspondente é `v3.2.1`.
+A baseline de rollback da produção permanece a `3.2.0`, tag `v3.2.0`, commit `bf744880ddcaa222b0042c30f3e03529be72f687`.
+
+## 3.2.1 — 2026-12-31
+
+Publicação oficial do refinamento da área do cliente e das subcategorias Coordenação Motora, Colagem e Cores. Preparada na branch `feature/3.2.1-refinamento-area-cliente` a partir da 3.2.0.
+
+### Alterações
+
+- Ao clicar em Atividades na página inicial, a loja mostra as subcategorias Coordenação Motora, Colagem e Cores.
+- A página de Atividades passa a filtrar o catálogo por essas subcategorias, com busca, filtros e paginação.
+- O painel permite escolher Atividades e a subcategoria no cadastro e na edição.
+- Subcategoria sem material publicado mostra: Em breve, novos materiais nesta categoria!
+- A homologação local libera as capas do Storage em `http://127.0.0.1:54321`. A política de imagens da produção permanece `https://*.supabase.co`.
+- O índice navegável da prévia 3.2.1 reúne a loja, as subcategorias, a área do cliente e o painel.
+- O botão Sair do cabeçalho da conta fica compacto no canto superior direito, com ícone.
+- Avatar, cargo, saudação e descrição ficam alinhados, com menos espaço vertical.
+- Os indicadores de materiais, pedidos e compras confirmadas ganham ícones discretos e o mesmo alinhamento.
+- Os cards da biblioteca passam a ter capa padronizada, categoria, título, formato, páginas quando existirem, disponibilidade e botão Baixar PDF alinhado.
+- Materiais arquivados com direito ativo aparecem iguais aos publicados.
+- A Central de ajuda padroniza os seis cards, o formulário e o histórico em mensagens do cliente e da equipe.
+- Meus pedidos e Meu perfil seguem o mesmo padrão visual das outras abas.
+
+### Preservado
+
+- Fundo creme, logotipo, tipografia, botões e identidade da loja.
+- Categorias e temas já existentes em Materiais.
+- Painel administrativo, Pix, Asaas, webhook, autenticação, pedidos, pagamentos, direitos, PDFs e capas.
+- Acesso aos materiais já adquiridos, inclusive quando a atividade está arquivada.
+- Valores e cálculos dos indicadores.
+- Histórico de atendimento e regras atuais de resposta, inclusive em solicitações resolvidas.
 
 ## 3.2.0 — 2026-12-31
 

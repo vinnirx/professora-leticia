@@ -74,8 +74,8 @@ assert.equal(paginaDoCatalogo(ordenarPorTitulo(filtrarCatalogo(combinados)), "99
 
 assert.match(html, /<a class="voltar-inicio" href="https:\/\/inclusaonocotidiano\.com\.br\/">Voltar à página inicial<\/a>/);
 assert.match(html, /id="paginacao"/);
-assert.match(html, /styles\.css\?v=129/);
-assert.match(html, /inicio\.js\?v=30/);
+assert.match(html, /styles\.css\?v=130/);
+assert.match(html, /inicio\.js\?v=31/);
 assert.doesNotMatch(html, /history\.back/);
 assert.match(catalogo, /escolherNovidades\(encontradas\)/);
 assert.match(catalogo, /destaque !== false/);

@@ -5,6 +5,27 @@ export const areas = [
   "História",
   "Geografia",
   "Ciências",
+  "Atividades",
+];
+
+export const areaAtividades = "Atividades";
+
+export const subcategoriasAtividades = [
+  {
+    nome: "Coordenação Motora",
+    cor: "verde",
+    ilustracao: "img/icones/coordenacao-motora.svg",
+  },
+  {
+    nome: "Colagem",
+    cor: "coral",
+    ilustracao: "img/icones/colagem.svg",
+  },
+  {
+    nome: "Cores",
+    cor: "lilas",
+    ilustracao: "img/icones/cores.svg",
+  },
 ];
 
 export const temasPorArea = {
@@ -42,4 +63,10 @@ export const temasPorArea = {
     "Frações",
   ],
   Ciências: ["Células", "Corpo Humano"],
+  Atividades: ["Coordenação Motora", "Colagem", "Cores"],
 };
+
+export function enderecoDaSubcategoria(tema, prefixo = "") {
+  const consulta = new URLSearchParams({ area: areaAtividades, tema });
+  return `${prefixo}atividades/?${consulta.toString()}`;
+}

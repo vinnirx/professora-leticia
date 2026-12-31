@@ -19,13 +19,13 @@ assert.match(pagina, /id="segundo-fator"/);
 assert.match(pagina, /id="conciliacao"/);
 assert.match(pagina, /id="encerrar-conciliacao"/);
 assert.doesNotMatch(pagina, /aplicativo autenticador|Cadastre o aplicativo/);
-assert.match(pagina, /conta\.js\?v=83/);
+assert.match(pagina, /conta\.js\?v=84/);
 assert.doesNotMatch(pagina, /id="lista-config"|Somente leitura|Ainda não instalada|SQL Editor/);
 
 assert.match(mfa, /Cadastrar autenticador/);
 assert.match(mfa, /Remover autenticador/);
 assert.match(mfa, /Testar código/);
 assert.doesNotMatch(mfa.slice(mfa.indexOf("function montarSegundoFator"), mfa.indexOf("function mensagemDeCliente")), /Supabase|Authentication/);
-assert.match(conta, /admin\.js\?v=50/);
+assert.match(conta, /admin\.js\?v=52/);
 
 console.log("ok configuracoes");

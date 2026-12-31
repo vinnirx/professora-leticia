@@ -1,5 +1,6 @@
-import { definirFiltro, filtroAtual, mostrarCatalogo } from "./catalogo.js?v=10&b=3.2.0";
-import { temasPorArea } from "./temas.js?v=2&b=3.2.0";
+import { definirFiltro, filtroAtual, mostrarCatalogo } from "./catalogo.js?v=11&b=3.2.1";
+import { fecharSubcategorias } from "./subcategorias.js?v=1&b=3.2.1";
+import { temasPorArea } from "./temas.js?v=3&b=3.2.1";
 
 const LARGURA_ACORDEAO = "(max-width: 720px)";
 
@@ -135,6 +136,7 @@ export function prepararAreas() {
     const aberto = botao.getAttribute("aria-expanded") === "true";
     if (aberto) fechar();
     else {
+      fecharSubcategorias();
       botao.setAttribute("aria-expanded", "true");
       painel.hidden = false;
       coluna.hidden = true;

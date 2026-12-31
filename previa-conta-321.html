@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prévia 3.2.1 — área do cliente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/conta.css" />
+  </head>
+  <body data-pagina="minhas">
+    <p class="aviso-previa" role="status">Prévia 3.2.1 local. Títulos, capas e protocolos desta página são fictícios. Não há sessão real nem cobrança.</p>
+    <header class="cabecalho">
+      <a class="logo" href="previa-conta-321.html"><img src="img/logo-inclusao.png?v=2" alt="Inclusão no Cotidiano" /></a>
+    </header>
+    <main class="conta conta-hub">
+      <p>
+        <a href="?vista=desktop">Desktop</a> ·
+        <a href="?vista=tablet">Tablet</a> ·
+        <a href="?vista=celular">Celular</a> ·
+        <a href="?perfil=vazio">Cliente sem compras</a>
+      </p>
+      <section class="conta-cabeca">
+        <div class="conta-identidade">
+          <span class="conta-avatar" aria-hidden="true">C</span>
+          <div class="conta-identidade-texto">
+            <p class="conta-cargo">Cliente</p>
+            <h1 id="saudacao-previa">Olá, Cliente Exemplo</h1>
+            <p>Sua biblioteca, seus pedidos e os dados desta conta.</p>
+          </div>
+        </div>
+        <button class="botao botao-secundario botao-sair" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7V5.8A1.8 1.8 0 0 1 11.8 4h6.4A1.8 1.8 0 0 1 20 5.8v12.4A1.8 1.8 0 0 1 18.2 20h-6.4A1.8 1.8 0 0 1 10 18.2V17"/><path d="M4 12h10"/><path d="m11 8.5 3.5 3.5L11 15.5"/></svg>
+          <span>Sair</span>
+        </button>
+      </section>
+      <div class="indicadores" id="indicadores-previa"></div>
+      <nav class="conta-nav" aria-label="Áreas da conta">
+        <button type="button" data-secao="biblioteca" aria-current="page">Minha biblioteca</button>
+        <button type="button" data-secao="pedidos">Meus pedidos</button>
+        <button type="button" data-secao="perfil">Meu perfil</button>
+        <button type="button" data-secao="ajuda">Central de ajuda</button>
+      </nav>
+      <section class="conta-secao" id="previa-biblioteca">
+        <div class="conta-secao-topo">
+          <h2>Minha biblioteca</h2>
+          <p>Os materiais desta conta, com download protegido.</p>
+        </div>
+        <p id="previa-biblioteca-vazia" hidden>Você ainda não tem materiais nesta conta.</p>
+        <div class="grade-biblioteca" id="previa-grade"></div>
+      </section>
+      <section class="conta-secao" id="previa-ajuda" hidden>
+        <div class="conta-secao-topo">
+          <h2>Central de ajuda</h2>
+          <p>Escolha o assunto, envie a mensagem e acompanhe o protocolo nesta página.</p>
+        </div>
+        <div class="ajuda-colunas">
+          <section class="ajuda-painel">
+            <h3>Nova solicitação</h3>
+            <form class="filtros-ajuda">
+              <label>Assunto
+                <select>
+                  <option>Não consigo baixar meu PDF</option>
+                </select>
+              </label>
+              <label>Mensagem <textarea rows="5"></textarea></label>
+              <button class="botao" type="button">Enviar solicitação</button>
+            </form>
+          </section>
+          <section class="ajuda-painel">
+            <h3>Minhas solicitações</h3>
+            <div id="previa-chamados"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="js/previa-conta-321.js"></script>
+  </body>
+</html>
