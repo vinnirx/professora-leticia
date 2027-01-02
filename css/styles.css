@@ -1796,13 +1796,10 @@ main {
 .categorias .abre-areas[aria-expanded="true"],
 .categorias .abre-subatividades[aria-expanded="true"] { color: var(--azul-vivo); }
 
-.categoria-atividades {
+.categoria-atividades,
+.categoria-subatividades {
   position: relative;
   container-type: inline-size;
-}
-
-.categoria-subatividades {
-  position: static;
 }
 
 .areas {
@@ -1890,8 +1887,10 @@ main {
 
 .subareas[hidden] { display: none; }
 
-.areas button:not(.subareas-mais) {
+.areas button:not(.subareas-mais),
+.areas a {
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
   gap: 0.8rem;
@@ -1905,6 +1904,7 @@ main {
   font-size: 0.98rem;
   font-weight: 700;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -1917,16 +1917,28 @@ main {
 
 .areas button:not(.subareas-mais):hover,
 .areas button:not(.subareas-mais):focus-visible,
-.areas button:not(.subareas-mais)[aria-expanded="true"] {
+.areas button:not(.subareas-mais)[aria-expanded="true"],
+.areas a:hover,
+.areas a:focus-visible {
   background: #eef6fb;
   color: var(--azul-vivo);
   outline: none;
 }
 
-.areas button:not(.subareas-mais)[aria-pressed="true"] {
+.areas button:not(.subareas-mais)[aria-pressed="true"],
+.areas a[aria-current="page"] {
   background: #e7f1fa;
   color: var(--azul-vivo);
 }
+
+.areas-pagina {
+  position: static;
+  width: min(16rem, 100%);
+  max-width: 100%;
+  margin: 0 0 1.1rem;
+}
+
+.areas-pagina::before { display: none; }
 
 .cat {
   width: min(4.6rem, 72%);
@@ -2358,14 +2370,6 @@ main {
     align-items: stretch;
   }
 
-  .subcategorias-atividades {
-    position: static;
-    left: auto;
-    right: auto;
-    width: 100%;
-    margin-top: 0.45rem;
-  }
-
   .subcategorias-grade {
     grid-template-columns: 1fr;
   }
@@ -2382,6 +2386,8 @@ main {
     margin-top: 0.45rem;
     overflow: hidden;
   }
+
+  .areas-pagina { margin-top: 0; }
 
   .areas::before { display: none; }
 
@@ -2401,6 +2407,7 @@ main {
   }
 
   .areas .lista-areas > button,
+  .areas .lista-areas > a,
   .areas .subareas-acordeao button {
     min-height: 2.75rem;
     font-size: 1rem;
@@ -2503,6 +2510,7 @@ a[data-conta]::before {
 
   .categorias > ul > li > a,
   .categorias > ul > li > .abre-areas,
+  .categorias > ul > li > .abre-subatividades,
   #jogos,
   #dicas,
   #gratuitos {
@@ -2511,6 +2519,7 @@ a[data-conta]::before {
 
   .categorias > ul > li > a:hover,
   .categorias > ul > li > .abre-areas:hover,
+  .categorias > ul > li > .abre-subatividades:hover,
   #jogos:hover,
   #dicas:hover,
   #gratuitos:hover {
@@ -2538,6 +2547,7 @@ a[data-conta]::before {
   .botao-secundario,
   .categorias > ul > li > a,
   .categorias > ul > li > .abre-areas,
+  .categorias > ul > li > .abre-subatividades,
   #jogos,
   #dicas,
   #gratuitos,
@@ -2612,7 +2622,8 @@ a[data-conta]::before {
     color: var(--azul-vivo);
   }
 
-  .areas button:not(:disabled):active {
+  .areas button:not(:disabled):active,
+  .areas a:active {
     background-color: #eef6fb;
   }
 }

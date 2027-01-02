@@ -130,7 +130,7 @@ function copiarSite(destino, origemGit) {
   mkdirSync(destino, { recursive: true });
   const incluir = [
     "index.html", "atividade.html", "admin.html", "entrar.html", "minhas.html",
-    "previa-conta-321.html", "previa-3-2-1-indice.html",
+    "previa-conta-321.html", "previa-3-2-1-indice.html", "previa-3-2-2-indice.html",
     "css", "js", "img", "ajuda", "atividades", "criar-conta", "diagnostico-sessao",
     "entrar", "gerenciar", "manual", "minha-conta", "privacidade", "recuperar-senha",
     "reembolso", "termos", "version.json",

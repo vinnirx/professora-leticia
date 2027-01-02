@@ -1,12 +1,8 @@
-import { definirFiltro, filtroAtual, mostrarCatalogo } from "./catalogo.js?v=11&b=3.2.1";
-import { areaAtividades, enderecoDaSubcategoria, subcategoriasAtividades } from "./temas.js?v=3&b=3.2.1";
+import { definirFiltro, filtroAtual, mostrarCatalogo } from "./catalogo.js?v=11&b=3.2.2";
+import { areaAtividades } from "./temas.js?v=3&b=3.2.2";
 
 function paginaDeAtividades() {
   return document.querySelector("#titulo-atividades")?.textContent.trim() === "Atividades";
-}
-
-function prefixoMidia() {
-  return paginaDeAtividades() ? "../" : "";
 }
 
 export function fecharSubcategorias() {
@@ -32,7 +28,7 @@ function fecharMateriais() {
   painel.querySelectorAll(".subareas-acordeao").forEach((item) => item.remove());
 }
 
-function pintarCartoes() {
+function pintarItens() {
   const filtro = filtroAtual();
   document.querySelectorAll("[data-subcategoria-atividade]").forEach((item) => {
     const ativo = filtro.area === areaAtividades && filtro.tema === item.dataset.tema;
@@ -40,36 +36,21 @@ function pintarCartoes() {
   });
 }
 
-function cartaoCatalogo(item) {
-  const botao = document.createElement("button");
-  botao.type = "button";
-  botao.className = `subcategoria-card subcategoria-${item.cor}`;
-  botao.dataset.subcategoriaAtividade = "";
-  botao.dataset.tema = item.nome;
-  botao.setAttribute("aria-pressed", "false");
-  const imagem = document.createElement("img");
-  imagem.src = `${prefixoMidia()}${item.ilustracao}?v=1`;
-  imagem.alt = "";
-  const titulo = document.createElement("span");
-  titulo.textContent = item.nome;
-  botao.append(imagem, titulo);
-  botao.addEventListener("click", () => {
-    const atual = filtroAtual();
-    const mesmo = atual.area === areaAtividades && atual.tema === item.nome;
-    if (mesmo) definirFiltro("", "");
-    else definirFiltro(areaAtividades, item.nome);
-    pintarCartoes();
-    mostrarCatalogo();
-    document.querySelector("#atividades")?.scrollIntoView({ behavior: "smooth", block: "start" });
+function prepararCatalogo() {
+  if (!paginaDeAtividades()) return;
+  document.querySelectorAll("[data-subcategoria-atividade]").forEach((item) => {
+    item.addEventListener("click", () => {
+      const tema = item.dataset.tema;
+      const atual = filtroAtual();
+      const mesmo = atual.area === areaAtividades && atual.tema === tema;
+      if (mesmo) definirFiltro("", "");
+      else definirFiltro(areaAtividades, tema);
+      pintarItens();
+      mostrarCatalogo();
+      document.querySelector("#atividades")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   });
-  return botao;
-}
-
-function montarCartoesCatalogo() {
-  const grade = document.querySelector("#grade-subcategorias");
-  if (!grade || !paginaDeAtividades()) return;
-  grade.replaceChildren(...subcategoriasAtividades.map(cartaoCatalogo));
-  pintarCartoes();
+  pintarItens();
 }
 
 function prepararMenuInicio() {
@@ -77,22 +58,6 @@ function prepararMenuInicio() {
   const painel = document.querySelector("#subcategorias-atividades");
   if (!botao || !painel) return;
   const categoria = botao.closest(".categoria-subatividades");
-  const grade = painel.querySelector(".subcategorias-grade");
-  if (grade && !grade.children.length) {
-    subcategoriasAtividades.forEach((item) => {
-      const link = document.createElement("a");
-      link.className = `subcategoria-card subcategoria-${item.cor}`;
-      link.href = enderecoDaSubcategoria(item.nome);
-      link.dataset.tema = item.nome;
-      const imagem = document.createElement("img");
-      imagem.src = `${item.ilustracao}?v=1`;
-      imagem.alt = "";
-      const titulo = document.createElement("span");
-      titulo.textContent = item.nome;
-      link.append(imagem, titulo);
-      grade.append(link);
-    });
-  }
 
   const fechar = () => fecharSubcategorias();
 
@@ -117,6 +82,6 @@ function prepararMenuInicio() {
 
 export function prepararSubcategorias() {
   prepararMenuInicio();
-  montarCartoesCatalogo();
-  window.addEventListener("popstate", pintarCartoes);
+  prepararCatalogo();
+  window.addEventListener("popstate", pintarItens);
 }

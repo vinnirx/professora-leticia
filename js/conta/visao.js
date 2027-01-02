@@ -1,4 +1,4 @@
-import { agruparPedidos, resumirVendas } from "./grupos-pedido.js?b=3.2.1";
+import { agruparPedidos, resumirVendas } from "./grupos-pedido.js?b=3.2.2";
 
 export function pedidosRecentes(pedidos, limite = 5) {
   const ordem = [...agruparPedidos(pedidos)].sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em)));

@@ -1,12 +1,12 @@
-import { validarNovaAtividade } from "../cadastro-regras.js?b=3.2.1";
-import { validarCapa } from "../capa-loja.js?b=3.2.1";
-import { avisoCatalogo, confirmarFicha, decidirGravacao, fichaInicial, mensagemFuncaoAusente, payloadEdicao, rotulosInformacao } from "../edicao-atividade.js?v=4&b=3.2.1";
-import { aviso } from "./avisos.js?b=3.2.1";
-import { formatarTamanho, validarPdf } from "../pdf-troca.js?b=3.2.1";
-import { dinheiro, linhas } from "../texto.js?b=3.2.1";
-import { areas, temasPorArea } from "../temas.js?v=3&b=3.2.1";
-import { criarTrava } from "../trava.js?b=3.2.1";
-import { paginaAtividade } from "../rotas.js?b=3.2.1";
+import { validarNovaAtividade } from "../cadastro-regras.js?b=3.2.2";
+import { validarCapa } from "../capa-loja.js?b=3.2.2";
+import { avisoCatalogo, confirmarFicha, decidirGravacao, fichaInicial, mensagemFuncaoAusente, payloadEdicao, rotulosInformacao } from "../edicao-atividade.js?v=4&b=3.2.2";
+import { aviso } from "./avisos.js?b=3.2.2";
+import { formatarTamanho, validarPdf } from "../pdf-troca.js?b=3.2.2";
+import { dinheiro, linhas } from "../texto.js?b=3.2.2";
+import { areas, temasPorArea } from "../temas.js?v=3&b=3.2.2";
+import { criarTrava } from "../trava.js?b=3.2.2";
+import { paginaAtividade } from "../rotas.js?b=3.2.2";
 
 let capaUrl = "";
 let atividadeEmEdicao = null;

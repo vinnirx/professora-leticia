@@ -1,8 +1,8 @@
-import { abrirCarrinho, guardarNoCarrinho, pintarCarrinho } from "./carrinho.js?v=2&b=3.2.1";
-import { mesclarOferta, publicarOfertas } from "./ofertas.js?b=3.2.1";
-import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=6&b=3.2.1";
-import { dinheiro, escapar, linhas } from "./texto.js?b=3.2.1";
-import { enderecoDeMidia, paginaAtividade } from "./rotas.js?v=2&b=3.2.1";
+import { abrirCarrinho, guardarNoCarrinho, pintarCarrinho } from "./carrinho.js?v=2&b=3.2.2";
+import { mesclarOferta, publicarOfertas } from "./ofertas.js?b=3.2.2";
+import { escolherNovidades, filtrarCatalogo, montarVitrine, ordenarPorTitulo, paginaDoCatalogo } from "./vitrine.js?v=6&b=3.2.2";
+import { dinheiro, escapar, linhas } from "./texto.js?b=3.2.2";
+import { enderecoDeMidia, paginaAtividade } from "./rotas.js?v=2&b=3.2.2";
 
 const grade = document.querySelector("#grade");
 let catalogo = [];

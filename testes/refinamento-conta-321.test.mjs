@@ -9,9 +9,9 @@ const painel = readFileSync(new URL("../gerenciar/index.html", import.meta.url),
 const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
 const versao = JSON.parse(readFileSync(new URL("../version.json", import.meta.url), "utf8"));
 
-assert.equal(versao.versao, "3.2.1");
+assert.equal(versao.versao, "3.2.2");
 assert.match(changelog, /3\.2\.1/);
-assert.match(changelog, /versão oficial publicada continua sendo a `3\.2\.0`|produção permanece na `3\.2\.0`|A versão oficial publicada continua/);
+assert.match(changelog, /versão oficial publicada é a `3\.2\.2`/);
 
 assert.match(html, /botao-sair/);
 assert.match(html, /id="sair"/);

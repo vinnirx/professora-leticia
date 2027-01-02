@@ -36,7 +36,7 @@ paginas.forEach(([nome, html, tema]) => {
   assert.match(html, /data-voltar-loja/, nome);
   assert.match(html, /Voltar à loja/, nome);
   assert.match(html, /voltar-loja\.js\?v=1/, nome);
-  assert.match(html, /styles\.css\?v=130/, nome);
+  assert.match(html, /styles\.css\?v=131/, nome);
   assert.match(html, /institucional\.css\?v=1/, nome);
   assert.match(html, /class="conta documento"/, nome);
   assert.match(html, new RegExp(tema), nome);

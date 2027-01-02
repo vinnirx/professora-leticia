@@ -20,8 +20,8 @@ assert.match(previa, /Cliente sem compras/);
 assert.match(css, /\.mensagem-cliente/);
 assert.match(css, /\.mensagem-equipe/);
 assert.doesNotMatch(css, /overflow-x:\s*scroll/);
-assert.match(loja, /\.subcategorias-grade \{[\s\S]*grid-template-columns:\s*repeat\(3/);
-assert.match(loja, /@media \(max-width: 720px\)[\s\S]*\.subcategorias-grade \{\s*grid-template-columns:\s*1fr;/);
+assert.match(loja, /\.categoria-subatividades \{[\s\S]*container-type:\s*inline-size/);
+assert.match(loja, /@media \(max-width: 720px\)[\s\S]*\.categoria-subatividades\.categorias-abertas \{[^}]*width:\s*100%/);
 assert.match(indice, /viewport/);
 
 console.log("ok responsividade da área do cliente 3.2.1");

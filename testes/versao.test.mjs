@@ -11,7 +11,7 @@ const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf
 const workflow = readFileSync(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
 const preparar = readFileSync(new URL("../scripts/preparar-publicacao.mjs", import.meta.url), "utf8");
 
-assert.equal(versao.versao, "3.2.1");
+assert.equal(versao.versao, "3.2.2");
 assert.match(versao.versao, /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/);
 assert.equal(versao.buildId, versao.versao);
 assert.equal(versao.ambiente, "preview");

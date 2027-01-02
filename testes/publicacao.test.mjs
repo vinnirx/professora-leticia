@@ -84,7 +84,7 @@ assert.match(montar, /\.nojekyll/);
 assert.match(verificar, /service_role/);
 assert.match(obrigatorios, /process\.exit\(1\)/);
 assert.equal(versao.plataforma, "GitHub Pages");
-assert.equal(versao.versao, "3.2.1");
+assert.equal(versao.versao, "3.2.2");
 assert.equal(versao.buildId, versao.versao);
 assert.equal(versao.ambiente, "preview");
 assert.doesNotMatch(JSON.stringify(versao), /ASAAS_|service_role|api[_-]?key/i);
@@ -116,21 +116,21 @@ try {
     GITHUB_RUN_ATTEMPT: "1",
   });
   assert.equal(oficial.status, 0, `${oficial.stderr}${oficial.stdout}`);
-  assert.match(`${oficial.stderr}${oficial.stdout}`, /publicação preparada: 3\.2\.1/);
+  assert.match(`${oficial.stderr}${oficial.stdout}`, /publicação preparada: 3\.2\.2/);
 
   const publicado = JSON.parse(readFileSync(new URL("../version.json", import.meta.url), "utf8"));
   assert.equal(publicado.ambiente, "producao");
-  assert.equal(publicado.versao, "3.2.1");
+  assert.equal(publicado.versao, "3.2.2");
   assert.notEqual(publicado.buildId, publicado.versao);
-  assert.match(publicado.buildId, /^3\.2\.1-[0-9a-f]{12}-1001-1$/);
+  assert.match(publicado.buildId, /^3\.2\.2-[0-9a-f]{12}-1001-1$/);
   assert.equal(publicado.commit, versao.commit);
   assert.ok(publicado.publicadoEm);
 
   restaurar();
   writeFileSync(new URL("../version.json", import.meta.url), `${JSON.stringify({
     ...versao,
-    versao: "3.2.1",
-    buildId: "3.2.1",
+    versao: "3.2.2",
+    buildId: "3.2.2",
   }, null, 2)}\n`);
 
   const primeira = carimbar({
@@ -141,13 +141,13 @@ try {
   });
   assert.equal(primeira.status, 0, `${primeira.stderr}${primeira.stdout}`);
   const carimbo1 = JSON.parse(readFileSync(new URL("../version.json", import.meta.url), "utf8"));
-  assert.equal(carimbo1.versao, "3.2.1");
-  assert.equal(carimbo1.buildId, "3.2.1-8599d55d26f6-52873888096-1");
+  assert.equal(carimbo1.versao, "3.2.2");
+  assert.equal(carimbo1.buildId, "3.2.2-8599d55d26f6-52873888096-1");
   restaurar();
   writeFileSync(new URL("../version.json", import.meta.url), `${JSON.stringify({
     ...versao,
-    versao: "3.2.1",
-    buildId: "3.2.1",
+    versao: "3.2.2",
+    buildId: "3.2.2",
   }, null, 2)}\n`);
 
   const segunda = carimbar({
@@ -158,7 +158,7 @@ try {
   });
   assert.equal(segunda.status, 0, `${segunda.stderr}${segunda.stdout}`);
   const carimbo2 = JSON.parse(readFileSync(new URL("../version.json", import.meta.url), "utf8"));
-  assert.equal(carimbo2.buildId, "3.2.1-8599d55d26f6-52873888096-2");
+  assert.equal(carimbo2.buildId, "3.2.2-8599d55d26f6-52873888096-2");
   assert.notEqual(carimbo1.buildId, carimbo2.buildId);
 } finally {
   restaurar();
@@ -171,8 +171,8 @@ assert.notEqual(recusaRc.status, 0);
 
 const depois = JSON.parse(readFileSync(new URL("../version.json", import.meta.url), "utf8"));
 assert.equal(depois.ambiente, "preview");
-assert.equal(depois.versao, "3.2.1");
-assert.equal(depois.buildId, "3.2.1");
+assert.equal(depois.versao, "3.2.2");
+assert.equal(depois.buildId, "3.2.2");
 assert.equal(depois.publicadoEm, null);
 
 console.log("ok pipeline de publicação");

@@ -1,6 +1,6 @@
-import { definirFiltro, filtroAtual, mostrarCatalogo } from "./catalogo.js?v=11&b=3.2.1";
-import { fecharSubcategorias } from "./subcategorias.js?v=1&b=3.2.1";
-import { temasPorArea } from "./temas.js?v=3&b=3.2.1";
+import { definirFiltro, filtroAtual, mostrarCatalogo } from "./catalogo.js?v=11&b=3.2.2";
+import { fecharSubcategorias } from "./subcategorias.js?v=2&b=3.2.2";
+import { temasPorArea } from "./temas.js?v=3&b=3.2.2";
 
 const LARGURA_ACORDEAO = "(max-width: 720px)";
 

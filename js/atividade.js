@@ -1,9 +1,9 @@
-import { abrirCarrinho, guardarNoCarrinho, prepararCarrinho, rotuloAdicionar } from "./carrinho.js?v=2&b=3.2.1";
-import { abrirPix, prepararCheckout } from "./checkout.js?v=13&b=3.2.1";
-import { decidirFicha, idPedido, respostaAindaVale } from "./ficha-atividade.js?v=1&b=3.2.1";
-import { publicarOferta } from "./ofertas.js?b=3.2.1";
-import { enderecoDeMidia } from "./rotas.js?v=2&b=3.2.1";
-import { dinheiro, linhas } from "./texto.js?b=3.2.1";
+import { abrirCarrinho, guardarNoCarrinho, prepararCarrinho, rotuloAdicionar } from "./carrinho.js?v=2&b=3.2.2";
+import { abrirPix, prepararCheckout } from "./checkout.js?v=13&b=3.2.2";
+import { decidirFicha, idPedido, respostaAindaVale } from "./ficha-atividade.js?v=1&b=3.2.2";
+import { publicarOferta } from "./ofertas.js?b=3.2.2";
+import { enderecoDeMidia } from "./rotas.js?v=2&b=3.2.2";
+import { dinheiro, linhas } from "./texto.js?b=3.2.2";
 
 function preencherFicha(atividade) {
   const uso = document.querySelector("#ficha-uso");

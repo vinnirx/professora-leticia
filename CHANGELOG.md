@@ -3,8 +3,26 @@
 O versionamento segue Semantic Versioning (`MAJOR.MINOR.PATCH`).
 A fonte única da versão em execução é `version.json`.
 
-A versão oficial publicada é a `3.2.1`. A tag correspondente é `v3.2.1`.
-A baseline de rollback da produção permanece a `3.2.0`, tag `v3.2.0`, commit `bf744880ddcaa222b0042c30f3e03529be72f687`.
+A versão oficial publicada é a `3.2.2`. A tag correspondente é `v3.2.2`.
+A baseline de rollback desta publicação é a `3.2.1`, tag `v3.2.1`, commit `e6a0eb7cfef68986fa8384da21d29ef78940ce66`.
+
+## 3.2.2 — 2027-01-02
+
+Publicação oficial da padronização do menu de Atividades. Preparada na branch `feature/3.2.2-padronizacao-menu-atividades` a partir da 3.2.1.
+
+### Alterações
+
+- O menu de Atividades passa a usar o mesmo dropdown vertical de Materiais.
+- Coordenação Motora, Colagem e Cores aparecem em lista, sem cards coloridos, ilustrações internas ou o título “Escolha uma subcategoria”.
+- O dropdown abre abaixo do ícone de Atividades, com o mesmo fundo, largura, tipografia, sombra e interação de Materiais.
+- Apenas um menu de navegação permanece aberto por vez. O fechamento continua pelo clique fora e pela tecla Escape.
+- A página de Atividades filtra as subcategorias pela mesma lista vertical.
+
+### Preservado
+
+- Menu de Materiais, categorias e temas já existentes.
+- As três subcategorias, a busca, os filtros, a paginação e a mensagem de categoria sem materiais.
+- Cadastro e edição no painel, área do cliente, acervo adquirido, Pix, autenticação e identidade visual da loja.
 
 ## 3.2.1 — 2026-12-31
 

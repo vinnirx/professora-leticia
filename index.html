@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; connect-src 'self' https://*.supabase.co http://127.0.0.1:54321 http://localhost:54321 https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self'" />
-    <script src="js/protecao.js?v=1&b=3.2.1"></script>
+    <script src="js/protecao.js?v=1&b=3.2.2"></script>
     <title>Inclusão no Cotidiano — Letícia Pimentel de Macedo</title>
     <meta
       name="description"
@@ -17,8 +17,8 @@
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/styles.css?v=130&b=3.2.1" />
-    <link rel="stylesheet" href="css/historia.css?v=5&b=3.2.1" />
+    <link rel="stylesheet" href="css/styles.css?v=131&b=3.2.2" />
+    <link rel="stylesheet" href="css/historia.css?v=5&b=3.2.2" />
   </head>
   <body>
     <a class="skip" href="#atividades">Ir para as atividades</a>
@@ -75,9 +75,12 @@
           <button class="abre-subatividades" type="button" aria-expanded="false" aria-controls="subcategorias-atividades" aria-haspopup="true">
             <img class="cat" src="img/icones/atividades.png?v=1" alt="" />Atividades
           </button>
-          <div class="subcategorias-atividades" id="subcategorias-atividades" hidden>
-            <p class="subcategorias-titulo">Escolha uma subcategoria</p>
-            <div class="subcategorias-grade" role="group" aria-label="Subcategorias de atividades"></div>
+          <div class="areas" id="subcategorias-atividades" hidden>
+            <div class="lista-areas" role="group" aria-label="Subcategorias de atividades">
+              <a href="atividades/?area=Atividades&amp;tema=Coordena%C3%A7%C3%A3o%20Motora">Coordenação Motora</a>
+              <a href="atividades/?area=Atividades&amp;tema=Colagem">Colagem</a>
+              <a href="atividades/?area=Atividades&amp;tema=Cores">Cores</a>
+            </div>
           </div>
         </li>
         <li id="jogos"><img class="cat" src="img/icones/jogos.png?v=1" alt="" />Jogos</li>
@@ -245,14 +248,14 @@
       </div>
     </dialog>
 
-    <script src="js/loja.js?v=49&b=3.2.1"></script>
-    <script src="js/pix.js?v=21&b=3.2.1"></script>
-    <script src="js/historia.js?v=3&b=3.2.1"></script>
-    <script src="js/vendor/supabase.js?v=1&b=3.2.1"></script>
-    <script type="module" src="js/sessao.js?v=53&b=3.2.1"></script>
-    <script type="module" src="js/toque.js?v=2&b=3.2.1"></script>
-    <script type="module" src="js/inicio.js?v=29&b=3.2.1"></script>
-    <script src="js/versao-build.js?b=3.2.1"></script>
-    <script src="js/versao.js?b=3.2.1"></script>
+    <script src="js/loja.js?v=49&b=3.2.2"></script>
+    <script src="js/pix.js?v=21&b=3.2.2"></script>
+    <script src="js/historia.js?v=3&b=3.2.2"></script>
+    <script src="js/vendor/supabase.js?v=1&b=3.2.2"></script>
+    <script type="module" src="js/sessao.js?v=53&b=3.2.2"></script>
+    <script type="module" src="js/toque.js?v=3&b=3.2.2"></script>
+    <script type="module" src="js/inicio.js?v=30&b=3.2.2"></script>
+    <script src="js/versao-build.js?b=3.2.2"></script>
+    <script src="js/versao.js?b=3.2.2"></script>
   </body>
 </html>

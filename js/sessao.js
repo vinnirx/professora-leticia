@@ -1,13 +1,13 @@
-import { caminhoPdf } from "./arquivo-seguro.js?b=3.2.1";
-import { nomeCapa, urlComVersao, validarCapa } from "./capa-loja.js?b=3.2.1";
-import { administra, perfilDaSessao } from "./conta/papeis.js?b=3.2.1";
-import { mensagemFator, resultadoDaConfirmacao } from "./conta/mfa.js?b=3.2.1";
-import { acionarSaida } from "./conta/saida.js?b=3.2.1";
-import { mensagemOtp, codigoNumerico, pedidoDeConfirmacao } from "./conta/codigo.js?v=2&b=3.2.1";
-import { pedidoRepetido } from "./tentativa-compra.js?b=3.2.1";
-import { enderecoDeConfirmacao, enderecoDeRecuperacao } from "./endereco-publico.js?b=3.2.1";
-import { destinoInterno, rota } from "./rotas.js?v=3&b=3.2.1";
-import { executarRestauracao, executarSubstituicao, PDF_AINDA_NAO_INSTALADO, pdfAnteriorDisponivel } from "./pdf-troca.js?b=3.2.1";
+import { caminhoPdf } from "./arquivo-seguro.js?b=3.2.2";
+import { nomeCapa, urlComVersao, validarCapa } from "./capa-loja.js?b=3.2.2";
+import { administra, perfilDaSessao } from "./conta/papeis.js?b=3.2.2";
+import { mensagemFator, resultadoDaConfirmacao } from "./conta/mfa.js?b=3.2.2";
+import { acionarSaida } from "./conta/saida.js?b=3.2.2";
+import { mensagemOtp, codigoNumerico, pedidoDeConfirmacao } from "./conta/codigo.js?v=2&b=3.2.2";
+import { pedidoRepetido } from "./tentativa-compra.js?b=3.2.2";
+import { enderecoDeConfirmacao, enderecoDeRecuperacao } from "./endereco-publico.js?b=3.2.2";
+import { destinoInterno, rota } from "./rotas.js?v=3&b=3.2.2";
+import { executarRestauracao, executarSubstituicao, PDF_AINDA_NAO_INSTALADO, pdfAnteriorDisponivel } from "./pdf-troca.js?b=3.2.2";
 
 function destinoSeguro(valor) {
   return destinoInterno(valor);
